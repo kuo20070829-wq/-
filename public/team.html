@@ -77,41 +77,37 @@
     </nav>
   </div>
 
-  <!-- PK Modal -->
+  <!-- Synced Live PK Modal (Auto-Pops Up on BOTH Phones!) -->
   <div id="pk-modal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h2 class="modal-title">⚔️ 操場 PK 對決裁判台</h2>
-        <button class="modal-close" onclick="closePkModal()">✕</button>
-      </div>
-      <div style="font-size:13px;color:#64748b;margin-bottom:12px;background:#f8fafc;padding:8px 10px;border-radius:10px;">
-        💡 <b>防重複計分小提醒</b>：兩組相遇 PK 時，只要<b>其中一位隊輔</b>操作這裡結算，系統會自動同時幫兩組加分！
-      </div>
-
-      <!-- Step 1: Opponent -->
-      <div style="margin-bottom:14px;">
-        <div style="font-weight:800;font-size:14px;margin-bottom:6px;">1️⃣ 選擇對手組別：</div>
-        <div id="pk-opponents" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;"></div>
+    <div class="modal-box" style="border:3px solid #ef4444;">
+      <div class="modal-header" style="border-bottom-color:#fecaca;">
+        <div>
+          <span class="pill" style="background:#fee2e2;color:#b91c1c;margin-bottom:4px;">🔗 雙方手機即時同步中</span>
+          <h2 class="modal-title" style="color:#991b1b;">⚔️ 相遇 PK 對決！</h2>
+        </div>
       </div>
 
-      <!-- Step 2: Auto-Drawn PK Mode -->
+      <!-- Matchup Header -->
+      <div id="pk-matchup-banner" style="background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;border-radius:14px;padding:12px;text-align:center;margin-bottom:12px;"></div>
+
+      <!-- Synced PK Game Header -->
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-        <div style="font-weight:800;font-size:14px;">2️⃣ 系統已自動抽出 PK 項目：</div>
-        <button class="btn btn-warning btn-sm" onclick="drawPkMode()">🔄 換抽別的 PK</button>
+        <div style="font-weight:800;font-size:14px;">🎰 系統自動抽出的 PK 項目：</div>
+        <button class="btn btn-warning btn-sm" onclick="rerollSyncedPkMode()">🔄 換抽別的 PK</button>
       </div>
 
-      <!-- Chosen Mode Panel -->
+      <!-- Synced Mode & Prompt Panel -->
       <div id="pk-mode-panel" style="background:#fffbeb;border:2px solid #f59e0b;border-radius:14px;padding:14px;margin-bottom:14px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <div id="pk-mode-title" style="font-size:20px;font-weight:900;color:#92400e;">🎰 系統抽籤中...</div>
-          <span id="pk-mode-badge" class="pill" style="background:#f59e0b;color:#fff;">自動抽籤</span>
+          <div id="pk-mode-title" style="font-size:20px;font-weight:900;color:#92400e;"></div>
+          <span id="pk-mode-badge" class="pill" style="background:#f59e0b;color:#fff;"></span>
         </div>
         <div id="pk-mode-rule" style="font-size:14px;color:#78350f;font-weight:700;margin-top:6px;"></div>
 
-        <!-- Prompt area for trivia / charades / chain / taiwanese -->
+        <!-- Synced prompt area (same question/cards on BOTH phones!) -->
         <div id="pk-prompt-area" style="margin-top:12px;"></div>
 
-        <!-- Built-in mini countdown stopwatch for action games -->
+        <!-- Built-in mini countdown stopwatch -->
         <div id="pk-stopwatch-bar" style="margin-top:12px;padding-top:10px;border-top:1px dashed #fbbf24;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
           <div style="font-weight:900;font-size:18px;font-family:monospace;color:#b45309;">
             ⏱️ <span id="pk-sw-digits">00:00</span>
@@ -124,15 +120,30 @@
         </div>
       </div>
 
-      <!-- Step 3: Resolve Winner -->
+      <!-- Synced Winner Resolution (Either phone taps once -> settles & closes BOTH!) -->
       <div style="border-top:1px solid var(--border);padding-top:12px;">
-        <div style="font-weight:800;font-size:14px;margin-bottom:8px;">3️⃣ 結算 PK 勝負（勝方 +25 分 / 敗方 +5 分）：</div>
+        <div style="font-weight:800;font-size:14px;margin-bottom:8px;">🏆 任一邊點選獲勝隊伍（勝 +25 分 / 敗 +5 分，雙方自動關閉）：</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-          <button id="pk-win-self" class="btn btn-success" style="padding:14px 10px;" onclick="submitPkWinner('self')">🏆 我方獲勝</button>
-          <button id="pk-win-opp" class="btn btn-primary" style="padding:14px 10px;" onclick="submitPkWinner('opp')">🏅 對手獲勝</button>
+          <button id="pk-win-a" class="btn btn-success" style="padding:14px 10px;" onclick="resolveSyncedPk('A')">🏆 隊伍 A 獲勝</button>
+          <button id="pk-win-b" class="btn btn-primary" style="padding:14px 10px;" onclick="resolveSyncedPk('B')">🏅 隊伍 B 獲勝</button>
         </div>
-        <button class="btn btn-outline" style="width:100%;" onclick="closePkModal()">先取消／稍後再戰</button>
+        <button class="btn btn-outline btn-sm" style="width:100%;" onclick="cancelSyncedPk()">✖️ 取消這場 PK（雙方不計分並關閉）</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Opponent Picker Modal (Used ONLY when a force_pk event asks who is nearest!) -->
+  <div id="pk-pick-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title">⚔️ 選擇要對戰的小組</h2>
+        <button class="modal-close" onclick="closePkPickModal()">✕</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:14px;color:#475569;font-weight:600;">
+        點選場上離你們最近的小組，<b>雙方手機會立刻同時彈出同一個 PK 畫面！</b>
+      </p>
+      <div id="pk-pick-list" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;"></div>
+      <button class="btn btn-outline" style="width:100%;" onclick="closePkPickModal()">取消</button>
     </div>
   </div>
 

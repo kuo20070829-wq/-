@@ -142,6 +142,23 @@ function renderCenterPodium() {
     annEl.innerHTML = "";
   }
 
+  // Active synced PK battles banner inside center board
+  const pkEl = document.getElementById("center-active-pks");
+  const activePks = gameState.activePks || [];
+  if (activePks.length > 0) {
+    pkEl.innerHTML = activePks.map((pk) => {
+      const ta = gameState.teams.find((x) => x.id === pk.teamA);
+      const tb = gameState.teams.find((x) => x.id === pk.teamB);
+      return `
+        <div style="background:#fef2f2;border:2px solid #ef4444;color:#991b1b;border-radius:12px;padding:7px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:14px;margin-bottom:4px;">
+          <span>⚔️ PK 進行中：${ta.emoji}${TLK.escapeHtml(ta.name)} VS ${tb.emoji}${TLK.escapeHtml(tb.name)}（${TLK.escapeHtml(pk.tileName)}・${pk.mode.icon} ${TLK.escapeHtml(pk.mode.name)}）</span>
+          <button class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:11px;" onclick="adminCancelPk('${pk.id}')">取消</button>
+        </div>`;
+    }).join("");
+  } else {
+    pkEl.innerHTML = "";
+  }
+
   // Latest log ticker
   const latest = gameState.logs && gameState.logs[0];
   document.getElementById("center-latest-log").textContent = latest
@@ -345,6 +362,17 @@ async function confirmResetGame() {
     const res = await TLK.apiPost("/api/admin/reset", { keepNames: true });
     applyState(res.state);
     TLK.toast("🔄 遊戲已重置，準備開新局！", "success");
+  } catch (err) {
+    TLK.toast(err.message, "error");
+  }
+}
+
+async function adminCancelPk(pkId) {
+  if (!confirm("確定要從中控台取消這場 PK 嗎？")) return;
+  try {
+    const res = await TLK.apiPost(`/api/pk/${pkId}/cancel`);
+    applyState(res.state);
+    TLK.toast("已取消該場 PK", "info");
   } catch (err) {
     TLK.toast(err.message, "error");
   }

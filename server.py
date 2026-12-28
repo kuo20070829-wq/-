@@ -111,6 +111,8 @@ def make_initial_state(preserve_names=None):
         "usedCharades": [],
         "usedChainTopics": [],
         "usedTaiwanese": [],
+        "activePks": [],
+        "pkSeq": 1,
         "logs": [
             {
                 "id": 1,
@@ -138,6 +140,8 @@ class GameEngine:
                 with open(STATE_FILE, "r", encoding="utf-8") as f:
                     loaded = json.load(f)
                 if "teams" in loaded and len(loaded["teams"]) == 6:
+                    loaded.setdefault("activePks", [])
+                    loaded.setdefault("pkSeq", 1)
                     return loaded
             except Exception as e:
                 print(f"[WARN] Failed to load state.json, starting fresh: {e}")
@@ -297,9 +301,12 @@ class GameEngine:
                     "sameTileTeams": same_others,
                 }
 
+            # Auto-trigger synchronized dual-phone PK if landed on same tile as another team!
+            auto_pk = self._maybe_trigger_same_tile_pk_unlocked(team_id, new_pos)
+
             self._save_state_unlocked()
         self.broadcast()
-        return {"ok": True, "dice": dice, "state": self.get_public_state()}, 200
+        return {"ok": True, "dice": dice, "autoPk": auto_pk, "state": self.get_public_state()}, 200
 
     def ack_start(self, team_id):
         with self.lock:
@@ -475,8 +482,7 @@ class GameEngine:
                 dir_txt = f"前進 {steps} 格" if steps > 0 else f"後退 {abs(steps)} 格"
                 result_msg = f"📍 {team['name']} {dir_txt}，移動到 [{new_pos:02d}] {new_tile['icon']} {new_tile['name']}"
                 self._add_log_unlocked("event", result_msg, team_id=team_id)
-                # If moved forward onto a county, let them optionally draw or roll; keep clean by ending event
-                # (Wait: if teleport_island, we give county_ready!)
+                self._maybe_trigger_same_tile_pk_unlocked(team_id, new_pos)
 
             elif etype == "teleport_island":
                 target_idx = random.choice(ISLAND_INDICES)
@@ -494,6 +500,7 @@ class GameEngine:
                     "lapAwarded": False,
                     "sameTileTeams": self._same_tile_others_unlocked(team_id, target_idx),
                 }
+                self._maybe_trigger_same_tile_pk_unlocked(team_id, target_idx)
 
             elif etype == "score":
                 delta = int(eff["delta"])
@@ -564,7 +571,222 @@ class GameEngine:
         self.broadcast()
         return {"ok": True, "openPk": open_pk, "message": result_msg, "state": self.get_public_state()}, 200
 
-    # ---------- PK Actions ----------
+    # ---------- Synced Dual-Phone PK Engine ----------
+
+    def _is_team_in_pk_unlocked(self, team_id):
+        for pk in self.state.get("activePks", []):
+            if pk["teamA"] == team_id or pk["teamB"] == team_id:
+                return pk
+        return None
+
+    def _draw_prompt_unlocked(self, kind):
+        if kind == "trivia":
+            bank = PK_BANK["trivia"]
+            used = set(self.state.get("usedPkTrivia", []))
+            unused = [q for q in bank if q["id"] not in used]
+            if not unused:
+                self.state["usedPkTrivia"] = []
+                unused = list(bank)
+            chosen = random.choice(unused)
+            self.state["usedPkTrivia"].append(chosen["id"])
+            indexed = list(enumerate(chosen["options"]))
+            random.shuffle(indexed)
+            opts = [o for _, o in indexed]
+            ans = next(i for i, (oi, _) in enumerate(indexed) if oi == chosen["answer"])
+            return {"kind": "trivia", "item": {"id": chosen["id"], "q": chosen["q"], "options": opts, "answer": ans}}
+
+        if kind == "charades":
+            bank = PK_BANK["charades"]
+            used = set(self.state.get("usedCharades", []))
+            unused = [w for w in bank if w not in used]
+            if not unused:
+                self.state["usedCharades"] = []
+                unused = list(bank)
+            picked = random.sample(unused, min(3, len(unused)))
+            self.state["usedCharades"].extend(picked)
+            return {"kind": "charades", "words": picked}
+
+        if kind == "chain":
+            bank = PK_BANK["chainTopics"]
+            used = set(self.state.get("usedChainTopics", []))
+            unused = [t for t in bank if t not in used]
+            if not unused:
+                self.state["usedChainTopics"] = []
+                unused = list(bank)
+            topic = random.choice(unused)
+            self.state["usedChainTopics"].append(topic)
+            return {"kind": "chain", "topic": topic}
+
+        if kind == "taiwanese":
+            bank = PK_BANK["taiwanese"]
+            used = set(self.state.get("usedTaiwanese", []))
+            unused = [t for t in bank if t["word"] not in used]
+            if not unused:
+                self.state["usedTaiwanese"] = []
+                unused = list(bank)
+            item = random.choice(unused)
+            self.state["usedTaiwanese"].append(item["word"])
+            return {"kind": "taiwanese", "item": item}
+
+        return None
+
+    def _draw_prompt_for_mode_unlocked(self, mode):
+        if mode.get("needsTrivia"):
+            return self._draw_prompt_unlocked("trivia")
+        if mode.get("needsCharades"):
+            return self._draw_prompt_unlocked("charades")
+        if mode.get("needsChain"):
+            return self._draw_prompt_unlocked("chain")
+        if mode.get("needsTaiwanese"):
+            return self._draw_prompt_unlocked("taiwanese")
+        return None
+
+    def _create_synced_pk_unlocked(self, team_a_id, team_b_id, tile_index, trigger="same_tile"):
+        ta = self._get_team_unlocked(team_a_id)
+        tb = self._get_team_unlocked(team_b_id)
+        if not ta or not tb or team_a_id == team_b_id:
+            return None
+
+        seq = self.state.get("pkSeq", 1)
+        self.state["pkSeq"] = seq + 1
+        pk_id = f"pk_{seq}_{team_a_id}_{team_b_id}"
+        mode = random.choice(PK_BANK["modes"])
+        prompt = self._draw_prompt_for_mode_unlocked(mode)
+        tile = BOARD[tile_index]
+
+        pk_obj = {
+            "id": pk_id,
+            "teamA": team_a_id,
+            "teamB": team_b_id,
+            "tileIndex": tile_index,
+            "tileName": f"{tile['icon']} {tile['name']}",
+            "trigger": trigger,
+            "mode": mode,
+            "prompt": prompt,
+            "promptRevealed": False,
+            "createdAt": time.time(),
+        }
+        self.state.setdefault("activePks", []).append(pk_obj)
+        prefix = "⚔️ 同格相遇自動開戰！" if trigger == "same_tile" else "⚔️ 突發事件強制 PK！"
+        self._add_log_unlocked(
+            "pk",
+            f"{prefix}{ta['emoji']}{ta['name']} VS {tb['emoji']}{tb['name']}（{tile['name']}）→ 抽出【{mode['icon']} {mode['name']}】",
+            team_id=team_a_id,
+        )
+        return pk_obj
+
+    def _maybe_trigger_same_tile_pk_unlocked(self, team_id, pos):
+        if pos == 0:
+            return None
+        if self._is_team_in_pk_unlocked(team_id):
+            return None
+        for other in self.state["teams"]:
+            if other["id"] != team_id and other["position"] == pos:
+                if not self._is_team_in_pk_unlocked(other["id"]):
+                    return self._create_synced_pk_unlocked(team_id, other["id"], pos, trigger="same_tile")
+        return None
+
+    def start_synced_pk(self, team_id, opponent_id, trigger="event"):
+        with self.lock:
+            self._sync_timer_unlocked()
+            t1 = self._get_team_unlocked(team_id)
+            t2 = self._get_team_unlocked(opponent_id)
+            if not t1 or not t2 or team_id == opponent_id:
+                return {"error": "請選擇正確的對手組別"}, 400
+            if self._is_team_in_pk_unlocked(team_id):
+                return {"error": "你們目前已經在一場 PK 進行中了！"}, 400
+            if self._is_team_in_pk_unlocked(opponent_id):
+                return {"error": f"{t2['name']} 目前正在別場 PK 中，請先選其他組或稍等！"}, 400
+
+            pk_obj = self._create_synced_pk_unlocked(team_id, opponent_id, t1["position"], trigger=trigger)
+            self._save_state_unlocked()
+        self.broadcast()
+        return {"ok": True, "pk": pk_obj, "state": self.get_public_state()}, 200
+
+    def reroll_synced_pk_mode(self, pk_id):
+        with self.lock:
+            pk = next((p for p in self.state.get("activePks", []) if p["id"] == pk_id), None)
+            if not pk:
+                return {"error": "這場 PK 已經結束或不存在"}, 404
+            prev_id = pk["mode"]["id"]
+            pool = [m for m in PK_BANK["modes"] if m["id"] != prev_id] or PK_BANK["modes"]
+            new_mode = random.choice(pool)
+            pk["mode"] = new_mode
+            pk["prompt"] = self._draw_prompt_for_mode_unlocked(new_mode)
+            pk["promptRevealed"] = False
+            self._save_state_unlocked()
+        self.broadcast()
+        return {"ok": True, "pk": pk, "state": self.get_public_state()}, 200
+
+    def next_synced_pk_prompt(self, pk_id):
+        with self.lock:
+            pk = next((p for p in self.state.get("activePks", []) if p["id"] == pk_id), None)
+            if not pk:
+                return {"error": "這場 PK 已經結束或不存在"}, 404
+            pk["prompt"] = self._draw_prompt_for_mode_unlocked(pk["mode"])
+            pk["promptRevealed"] = False
+            self._save_state_unlocked()
+        self.broadcast()
+        return {"ok": True, "pk": pk, "state": self.get_public_state()}, 200
+
+    def reveal_synced_pk_prompt(self, pk_id):
+        with self.lock:
+            pk = next((p for p in self.state.get("activePks", []) if p["id"] == pk_id), None)
+            if not pk:
+                return {"error": "這場 PK 已經結束或不存在"}, 404
+            pk["promptRevealed"] = True
+            self._save_state_unlocked()
+        self.broadcast()
+        return {"ok": True, "pk": pk, "state": self.get_public_state()}, 200
+
+    def resolve_synced_pk(self, pk_id, winner_id):
+        with self.lock:
+            self._sync_timer_unlocked()
+            pks = self.state.get("activePks", [])
+            idx = next((i for i, p in enumerate(pks) if p["id"] == pk_id), None)
+            if idx is None:
+                return {"error": "這場 PK 剛剛已經由對方結算完成了！"}, 409
+
+            pk = pks.pop(idx)
+            if winner_id not in (pk["teamA"], pk["teamB"]):
+                pks.insert(idx, pk)
+                return {"error": "獲勝隊伍不正確"}, 400
+
+            loser_id = pk["teamB"] if winner_id == pk["teamA"] else pk["teamA"]
+            winner = self._get_team_unlocked(winner_id)
+            loser = self._get_team_unlocked(loser_id)
+
+            win_pts = self.state["config"]["pkWinPoints"]
+            lose_pts = self.state["config"]["pkLosePoints"]
+            winner["score"] += win_pts
+            winner["stats"]["pkWins"] += 1
+            loser["score"] += lose_pts
+            loser["stats"]["pkLosses"] += 1
+
+            mode_name = pk["mode"]["name"]
+            self._add_log_unlocked(
+                "pk",
+                f"🏆 【{mode_name}】{winner['emoji']}{winner['name']} 擊敗 {loser['emoji']}{loser['name']}！（+{win_pts} / +{lose_pts}）",
+                team_id=winner_id,
+                delta=win_pts,
+            )
+            self._save_state_unlocked()
+        self.broadcast()
+        return {"ok": True, "state": self.get_public_state()}, 200
+
+    def cancel_synced_pk(self, pk_id):
+        with self.lock:
+            pks = self.state.get("activePks", [])
+            idx = next((i for i, p in enumerate(pks) if p["id"] == pk_id), None)
+            if idx is None:
+                return {"ok": True, "state": self.get_public_state()}, 200
+            pk = pks.pop(idx)
+            ta = self._get_team_unlocked(pk["teamA"])
+            tb = self._get_team_unlocked(pk["teamB"])
+            self._add_log_unlocked("pk", f"✖️ 已取消 {ta['name']} VS {tb['name']} 的 PK")
+            self._save_state_unlocked()
+        self.broadcast()
+        return {"ok": True, "state": self.get_public_state()}, 200
 
     def draw_pk_mode(self, preferred_type=None):
         modes = PK_BANK["modes"]
@@ -576,59 +798,11 @@ class GameEngine:
 
     def draw_pk_prompt(self, kind):
         with self.lock:
-            if kind == "trivia":
-                bank = PK_BANK["trivia"]
-                used = set(self.state.get("usedPkTrivia", []))
-                unused = [q for q in bank if q["id"] not in used]
-                if not unused:
-                    self.state["usedPkTrivia"] = []
-                    unused = list(bank)
-                chosen = random.choice(unused)
-                self.state["usedPkTrivia"].append(chosen["id"])
-                indexed = list(enumerate(chosen["options"]))
-                random.shuffle(indexed)
-                opts = [o for _, o in indexed]
-                ans = next(i for i, (oi, _) in enumerate(indexed) if oi == chosen["answer"])
-                self._save_state_unlocked()
-                return {"ok": True, "item": {"id": chosen["id"], "q": chosen["q"], "options": opts, "answer": ans}}, 200
-
-            elif kind == "charades":
-                bank = PK_BANK["charades"]
-                used = set(self.state.get("usedCharades", []))
-                unused = [w for w in bank if w not in used]
-                if not unused:
-                    self.state["usedCharades"] = []
-                    unused = list(bank)
-                picked = random.sample(unused, min(3, len(unused)))
-                self.state["usedCharades"].extend(picked)
-                self._save_state_unlocked()
-                return {"ok": True, "words": picked}, 200
-
-            elif kind == "chain":
-                bank = PK_BANK["chainTopics"]
-                used = set(self.state.get("usedChainTopics", []))
-                unused = [t for t in bank if t not in used]
-                if not unused:
-                    self.state["usedChainTopics"] = []
-                    unused = list(bank)
-                topic = random.choice(unused)
-                self.state["usedChainTopics"].append(topic)
-                self._save_state_unlocked()
-                return {"ok": True, "topic": topic}, 200
-
-            elif kind == "taiwanese":
-                bank = PK_BANK["taiwanese"]
-                used = set(self.state.get("usedTaiwanese", []))
-                unused = [t for t in bank if t["word"] not in used]
-                if not unused:
-                    self.state["usedTaiwanese"] = []
-                    unused = list(bank)
-                item = random.choice(unused)
-                self.state["usedTaiwanese"].append(item["word"])
-                self._save_state_unlocked()
-                return {"ok": True, "item": item}, 200
-
-            return {"error": "不支援的 PK 題型"}, 400
+            res = self._draw_prompt_unlocked(kind)
+            if not res:
+                return {"error": "不支援的 PK 題型"}, 400
+            self._save_state_unlocked()
+            return {"ok": True, **res}, 200
 
     def resolve_pk(self, team_id, opponent_id, winner_id, mode_name):
         with self.lock:
@@ -931,6 +1105,31 @@ class GameRequestHandler(BaseHTTPRequestHandler):
                 return self._send_json(res, code)
 
         # /api/pk/...
+        if path == "/api/pk/start":
+            res, code = ENGINE.start_synced_pk(
+                int(body.get("teamId", 0)),
+                int(body.get("opponentId", 0)),
+                str(body.get("trigger", "event")),
+            )
+            return self._send_json(res, code)
+        if len(parts) == 4 and parts[0] == "api" and parts[1] == "pk":
+            pk_id = parts[2]
+            pk_action = parts[3]
+            if pk_action == "reroll-mode":
+                res, code = ENGINE.reroll_synced_pk_mode(pk_id)
+                return self._send_json(res, code)
+            if pk_action == "next-prompt":
+                res, code = ENGINE.next_synced_pk_prompt(pk_id)
+                return self._send_json(res, code)
+            if pk_action == "reveal":
+                res, code = ENGINE.reveal_synced_pk_prompt(pk_id)
+                return self._send_json(res, code)
+            if pk_action == "resolve":
+                res, code = ENGINE.resolve_synced_pk(pk_id, int(body.get("winnerId", 0)))
+                return self._send_json(res, code)
+            if pk_action == "cancel":
+                res, code = ENGINE.cancel_synced_pk(pk_id)
+                return self._send_json(res, code)
         if path == "/api/pk/draw-mode":
             res, code = ENGINE.draw_pk_mode(body.get("type"))
             return self._send_json(res, code)

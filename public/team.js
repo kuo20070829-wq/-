@@ -9,11 +9,8 @@ let gameState = null;
 let isRollingAnim = false;
 let revealedQuestionId = null;
 
-// PK Modal local state
-let pkSelectedOpponent = null;
-let pkSelectedMode = null;
-let pkCurrentPrompt = null;
-let pkPromptRevealed = false;
+// Synced PK tracking
+let lastActivePkId = null;
 let pkSwTimer = null;
 let pkSwRemaining = 0;
 
@@ -54,12 +51,13 @@ function applyState(state) {
   gameState = state;
   renderMain();
   updateTimerTick();
+  syncLivePkModal();
   // Keep standings modal live if open
   if (document.getElementById("standings-modal").classList.contains("open")) {
     renderStandingsModal();
   }
-  if (document.getElementById("pk-modal").classList.contains("open")) {
-    renderPkOpponents();
+  if (document.getElementById("pk-pick-modal").classList.contains("open")) {
+    renderPkPickList();
   }
 }
 
@@ -98,8 +96,9 @@ function renderMain() {
     annSlot.innerHTML = "";
   }
 
-  // Same-tile alert (other teams on exact same non-start tile)
-  const sameOthers = team.position === 0
+  // Same-tile alert (if another team is on the same tile and NOT already in an active PK)
+  const myActivePk = getMyActivePk();
+  const sameOthers = team.position === 0 || myActivePk
     ? []
     : gameState.teams.filter((t) => t.id !== TEAM_ID && t.position === team.position);
   const sameSlot = document.getElementById("same-tile-slot");
@@ -108,7 +107,7 @@ function renderMain() {
     sameSlot.innerHTML = `
       <div class="same-tile-alert pop-in">
         <div>⚔️ 相遇提示！<b>${TLK.escapeHtml(names)}</b> 目前也在這一格！</div>
-        <button class="btn btn-danger btn-sm" onclick="openPkModal(${sameOthers[0].id})">立刻 PK</button>
+        <button class="btn btn-danger btn-sm" onclick="startSyncedPkWith(${sameOthers[0].id}, 'same_tile')">雙方同步 PK</button>
       </div>`;
   } else {
     sameSlot.innerHTML = "";
@@ -389,189 +388,235 @@ async function handleResolveEvent(outcome) {
     applyState(res.state);
     if (res.message) TLK.toast(res.message, "success", 3200);
     if (res.openPk) {
-      setTimeout(() => openPkModal(), 250);
+      setTimeout(() => openPkPickModal(), 250);
     }
   } catch (err) {
     TLK.toast(err.message, "error");
   }
 }
 
-/* ---------- PK Modal Logic (Auto-Draw!) ---------- */
+/* ---------- Synced Dual-Phone PK Logic ---------- */
 
-function openPkModal(preselectOpponentId = null) {
-  const me = getMyTeam();
-  let autoOpp = preselectOpponentId;
-  if (!autoOpp && me && me.position !== 0 && gameState) {
-    const sameTile = gameState.teams.filter((t) => t.id !== TEAM_ID && t.position === me.position);
-    if (sameTile.length === 1) autoOpp = sameTile[0].id;
-  }
-
-  pkSelectedOpponent = autoOpp;
-  pkSelectedMode = null;
-  pkCurrentPrompt = null;
-  pkPromptRevealed = false;
-  stopPkStopwatch();
-
-  document.getElementById("pk-mode-title").textContent = "🎰 系統自動抽取 PK 中...";
-  document.getElementById("pk-mode-badge").textContent = "抽籤中";
-  document.getElementById("pk-mode-rule").textContent = "";
-  document.getElementById("pk-prompt-area").innerHTML = "";
-
-  renderPkOpponents();
-  document.getElementById("pk-modal").classList.add("open");
-
-  // Automatically draw a PK mode (+ its first question/card!) immediately
-  drawPkMode();
+function getMyActivePk() {
+  if (!gameState || !Array.isArray(gameState.activePks)) return null;
+  return gameState.activePks.find((p) => p.teamA === TEAM_ID || p.teamB === TEAM_ID) || null;
 }
 
-function closePkModal() {
-  stopPkStopwatch();
-  document.getElementById("pk-modal").classList.remove("open");
-}
+function syncLivePkModal() {
+  const pk = getMyActivePk();
+  const modal = document.getElementById("pk-modal");
 
-function renderPkOpponents() {
-  if (!gameState) return;
-  const me = getMyTeam();
-  const others = gameState.teams.filter((t) => t.id !== TEAM_ID);
-  const wrap = document.getElementById("pk-opponents");
-  wrap.innerHTML = others.map((t) => {
-    const selected = pkSelectedOpponent === t.id;
-    const sameTile = me && t.position === me.position && me.position !== 0;
-    return `
-      <button class="btn btn-sm"
-        style="padding:10px 8px;border:2px solid ${selected ? t.color : "#cbd5e1"};background:${selected ? t.color : "#fff"};color:${selected ? "#fff" : "#0f172a"};justify-content:flex-start;"
-        onclick="selectPkOpponent(${t.id})">
-        <span>${t.emoji} ${TLK.escapeHtml(t.name)}</span>
-        ${sameTile ? `<span class="pill" style="background:${selected ? "rgba(255,255,255,0.28)" : "#fee2e2"};color:${selected ? "#fff" : "#b91c1c"};font-size:10px;padding:2px 6px;">同格!</span>` : ""}
-      </button>`;
-  }).join("");
-
-  const oppTeam = others.find((t) => t.id === pkSelectedOpponent);
-  document.getElementById("pk-win-self").textContent = `🏆 ${me ? me.name : "我方"} 獲勝`;
-  document.getElementById("pk-win-opp").textContent = `🏅 ${oppTeam ? oppTeam.name : "對手"} 獲勝`;
-}
-
-function selectPkOpponent(id) {
-  pkSelectedOpponent = id;
-  renderPkOpponents();
-}
-
-async function drawPkMode(preferredType = null) {
-  const prevId = pkSelectedMode ? pkSelectedMode.id : null;
-  try {
-    let res = await TLK.apiPost("/api/pk/draw-mode", { type: preferredType });
-    // Avoid drawing the exact same PK mode twice in a row when re-rolling
-    if (prevId && res.mode && res.mode.id === prevId && pkModes.length > 1) {
-      res = await TLK.apiPost("/api/pk/draw-mode", { type: preferredType });
+  if (!pk) {
+    if (lastActivePkId) {
+      lastActivePkId = null;
+      stopPkStopwatch();
+      modal.classList.remove("open");
+      TLK.toast("⚔️ PK 已結束，畫面已自動同步關閉！", "success", 2800);
     }
-    await setActivePkMode(res.mode);
-  } catch (err) {
-    TLK.toast(err.message, "error");
+    return;
   }
+
+  // Close opponent picker if open
+  document.getElementById("pk-pick-modal").classList.remove("open");
+
+  if (lastActivePkId !== pk.id) {
+    lastActivePkId = pk.id;
+    stopPkStopwatch();
+    if (navigator.vibrate) {
+      try { navigator.vibrate([120, 60, 120]); } catch {}
+    }
+    TLK.toast("⚔️ 兩組相遇！雙方同步 PK 畫面已彈出！", "warning", 3000);
+  }
+
+  renderSyncedPkModal(pk);
+  modal.classList.add("open");
 }
 
-async function setActivePkMode(mode) {
-  pkSelectedMode = mode;
-  pkCurrentPrompt = null;
-  pkPromptRevealed = false;
-  document.getElementById("pk-mode-panel").style.display = "block";
-  document.getElementById("pk-mode-title").textContent = `${mode.icon} ${mode.name}`;
-  document.getElementById("pk-mode-badge").textContent = mode.type === "knowledge" ? "知識王 PK" : "動作 PK";
-  document.getElementById("pk-mode-rule").textContent = mode.rule;
-  renderPkPromptArea();
+function renderSyncedPkModal(pk) {
+  const teamA = gameState.teams.find((t) => t.id === pk.teamA);
+  const teamB = gameState.teams.find((t) => t.id === pk.teamB);
+  const m = pk.mode;
 
-  // Auto-draw the first prompt/question/card immediately if this PK mode uses one
-  if (mode.needsTrivia) await drawPkPrompt("trivia");
-  else if (mode.needsCharades) await drawPkPrompt("charades");
-  else if (mode.needsChain) await drawPkPrompt("chain");
-  else if (mode.needsTaiwanese) await drawPkPrompt("taiwanese");
+  document.getElementById("pk-matchup-banner").innerHTML = `
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:4px;">📍 對戰地點：${TLK.escapeHtml(pk.tileName)}</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:12px;font-size:20px;font-weight:900;flex-wrap:wrap;">
+      <span style="padding:4px 10px;border-radius:10px;background:${teamA.color};">${teamA.emoji} ${TLK.escapeHtml(teamA.name)}</span>
+      <span style="color:#fbbf24;font-size:22px;">VS</span>
+      <span style="padding:4px 10px;border-radius:10px;background:${teamB.color};">${teamB.emoji} ${TLK.escapeHtml(teamB.name)}</span>
+    </div>`;
+
+  document.getElementById("pk-mode-title").textContent = `${m.icon} ${m.name}`;
+  document.getElementById("pk-mode-badge").textContent = m.type === "knowledge" ? "知識王 PK" : "動作 PK";
+  document.getElementById("pk-mode-rule").textContent = m.rule;
+
+  document.getElementById("pk-win-a").textContent = `🏆 ${teamA.name} 獲勝`;
+  document.getElementById("pk-win-b").textContent = `🏅 ${teamB.name} 獲勝`;
+
+  renderSyncedPkPrompt(pk);
 }
 
-function renderPkPromptArea() {
+function renderSyncedPkPrompt(pk) {
   const area = document.getElementById("pk-prompt-area");
-  const m = pkSelectedMode;
-  if (!m) { area.innerHTML = ""; return; }
+  const m = pk.mode;
+  const p = pk.prompt;
+  const revealed = !!pk.promptRevealed;
 
-  if (m.needsTrivia) {
-    let cardHtml = "";
-    if (pkCurrentPrompt) {
-      const q = pkCurrentPrompt;
-      cardHtml = `
-        <div class="question-box" style="margin-top:10px;margin-bottom:8px;background:#fff;">
-          <div style="font-size:17px;font-weight:800;margin-bottom:8px;">${TLK.escapeHtml(q.q)}</div>
-          <div class="option-list">
-            ${q.options.map((o, i) => `
-              <div class="option-item ${pkPromptRevealed && i === q.answer ? "revealed-correct" : ""}" style="padding:8px 10px;font-size:15px;">
-                <span class="opt-letter">${TLK.LETTERS[i]}</span>
-                <span>${TLK.escapeHtml(o)} ${pkPromptRevealed && i === q.answer ? "✅" : ""}</span>
-              </div>`).join("")}
-          </div>
+  if (m.needsTrivia && p && p.item) {
+    const q = p.item;
+    area.innerHTML = `
+      <div class="question-box" style="margin-bottom:8px;background:#fff;">
+        <div style="font-size:17px;font-weight:800;margin-bottom:8px;">${TLK.escapeHtml(q.q)}</div>
+        <div class="option-list">
+          ${q.options.map((o, i) => `
+            <div class="option-item ${revealed && i === q.answer ? "revealed-correct" : ""}" style="padding:8px 10px;font-size:15px;">
+              <span class="opt-letter">${TLK.LETTERS[i]}</span>
+              <span>${TLK.escapeHtml(o)} ${revealed && i === q.answer ? "✅" : ""}</span>
+            </div>`).join("")}
         </div>
-        ${!pkPromptRevealed ? `<button class="btn btn-warning btn-sm" style="width:100%;padding:10px;" onclick="revealPkPrompt()">👀 顯示正確答案</button>` : ""}`;
-    }
-    area.innerHTML = `
-      <button class="btn btn-primary btn-sm" style="width:100%;padding:11px;font-size:15px;" onclick="drawPkPrompt('trivia')">
-        🃏 ${pkCurrentPrompt ? "抽下一題搶答題" : "抽第一題搶答題"}
-      </button>
-      ${cardHtml}`;
+      </div>
+      <div style="display:grid;grid-template-columns:${revealed ? "1fr" : "1fr 1fr"};gap:8px;">
+        ${!revealed ? `<button class="btn btn-warning btn-sm" style="padding:10px;" onclick="revealSyncedPkPrompt()">👀 顯示正確答案</button>` : ""}
+        <button class="btn btn-primary btn-sm" style="padding:10px;" onclick="nextSyncedPkPrompt()">🃏 抽下一題搶答</button>
+      </div>`;
     return;
   }
 
-  if (m.needsCharades) {
+  if (m.needsCharades && p && p.words) {
     area.innerHTML = `
-      <button class="btn btn-purple btn-sm" style="width:100%;padding:11px;font-size:15px;" onclick="drawPkPrompt('charades')">
-        🃏 抽 3 張比手畫腳詞卡
-      </button>
-      ${pkCurrentPrompt ? `
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
-          ${pkCurrentPrompt.map((w) => `<span class="pill" style="background:#fff;border:2px solid #7c3aed;color:#5b21b6;font-size:17px;padding:7px 14px;">${TLK.escapeHtml(w)}</span>`).join("")}
-        </div>` : ""}`;
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        ${p.words.map((w) => `<span class="pill" style="background:#fff;border:2px solid #7c3aed;color:#5b21b6;font-size:17px;padding:7px 14px;">${TLK.escapeHtml(w)}</span>`).join("")}
+      </div>
+      <button class="btn btn-purple btn-sm" style="width:100%;padding:10px;" onclick="nextSyncedPkPrompt()">🃏 換抽 3 張新詞卡</button>`;
     return;
   }
 
-  if (m.needsChain) {
+  if (m.needsChain && p && p.topic) {
     area.innerHTML = `
-      <button class="btn btn-primary btn-sm" style="width:100%;padding:11px;font-size:15px;" onclick="drawPkPrompt('chain')">
-        🃏 抽一個接龍主題
-      </button>
-      ${pkCurrentPrompt ? `<div style="margin-top:10px;background:#fff;border:2px solid #2563eb;border-radius:12px;padding:12px;font-size:17px;font-weight:900;color:#1e3a8a;">主題：${TLK.escapeHtml(pkCurrentPrompt)}</div>` : ""}`;
+      <div style="margin-bottom:10px;background:#fff;border:2px solid #2563eb;border-radius:12px;padding:12px;font-size:17px;font-weight:900;color:#1e3a8a;">
+        主題：${TLK.escapeHtml(p.topic)}
+      </div>
+      <button class="btn btn-primary btn-sm" style="width:100%;padding:10px;" onclick="nextSyncedPkPrompt()">🃏 換一個接龍主題</button>`;
     return;
   }
 
-  if (m.needsTaiwanese) {
+  if (m.needsTaiwanese && p && p.item) {
     area.innerHTML = `
-      <button class="btn btn-primary btn-sm" style="width:100%;padding:11px;font-size:15px;" onclick="drawPkPrompt('taiwanese')">
-        🃏 ${pkCurrentPrompt ? "抽下一個台語詞" : "抽台語題目"}
-      </button>
-      ${pkCurrentPrompt ? `
-        <div style="margin-top:10px;background:#fff;border:2px solid #2563eb;border-radius:12px;padding:12px;">
-          <div style="font-size:20px;font-weight:900;color:#0f172a;">台語：${TLK.escapeHtml(pkCurrentPrompt.word)}</div>
-          ${pkPromptRevealed
-            ? `<div style="margin-top:8px;font-size:18px;font-weight:900;color:#15803d;">✅ 國語意思：${TLK.escapeHtml(pkCurrentPrompt.meaning)}</div>`
-            : `<button class="btn btn-warning btn-sm" style="width:100%;margin-top:8px;padding:9px;" onclick="revealPkPrompt()">👀 顯示國語意思</button>`}
-        </div>` : ""}`;
+      <div style="margin-bottom:10px;background:#fff;border:2px solid #2563eb;border-radius:12px;padding:12px;">
+        <div style="font-size:20px;font-weight:900;color:#0f172a;">台語：${TLK.escapeHtml(p.item.word)}</div>
+        ${revealed ? `<div style="margin-top:8px;font-size:18px;font-weight:900;color:#15803d;">✅ 國語意思：${TLK.escapeHtml(p.item.meaning)}</div>` : ""}
+      </div>
+      <div style="display:grid;grid-template-columns:${revealed ? "1fr" : "1fr 1fr"};gap:8px;">
+        ${!revealed ? `<button class="btn btn-warning btn-sm" style="padding:10px;" onclick="revealSyncedPkPrompt()">👀 顯示國語意思</button>` : ""}
+        <button class="btn btn-primary btn-sm" style="padding:10px;" onclick="nextSyncedPkPrompt()">🃏 抽下一個台語詞</button>
+      </div>`;
     return;
   }
 
   area.innerHTML = "";
 }
 
-async function drawPkPrompt(kind) {
+async function rerollSyncedPkMode() {
+  const pk = getMyActivePk();
+  if (!pk) return;
   try {
-    pkPromptRevealed = false;
-    const res = await TLK.apiPost("/api/pk/draw-prompt", { kind });
-    if (kind === "trivia" || kind === "taiwanese") pkCurrentPrompt = res.item;
-    else if (kind === "charades") pkCurrentPrompt = res.words;
-    else if (kind === "chain") pkCurrentPrompt = res.topic;
-    renderPkPromptArea();
+    const res = await TLK.apiPost(`/api/pk/${pk.id}/reroll-mode`);
+    applyState(res.state);
   } catch (err) {
     TLK.toast(err.message, "error");
   }
 }
 
-function revealPkPrompt() {
-  pkPromptRevealed = true;
-  renderPkPromptArea();
+async function nextSyncedPkPrompt() {
+  const pk = getMyActivePk();
+  if (!pk) return;
+  try {
+    const res = await TLK.apiPost(`/api/pk/${pk.id}/next-prompt`);
+    applyState(res.state);
+  } catch (err) {
+    TLK.toast(err.message, "error");
+  }
+}
+
+async function revealSyncedPkPrompt() {
+  const pk = getMyActivePk();
+  if (!pk) return;
+  try {
+    const res = await TLK.apiPost(`/api/pk/${pk.id}/reveal`);
+    applyState(res.state);
+  } catch (err) {
+    TLK.toast(err.message, "error");
+  }
+}
+
+async function resolveSyncedPk(side) {
+  const pk = getMyActivePk();
+  if (!pk) return;
+  const winnerId = side === "A" ? pk.teamA : pk.teamB;
+  try {
+    const res = await TLK.apiPost(`/api/pk/${pk.id}/resolve`, { winnerId });
+    applyState(res.state);
+  } catch (err) {
+    TLK.toast(err.message, "warning");
+  }
+}
+
+async function cancelSyncedPk() {
+  const pk = getMyActivePk();
+  if (!pk) return;
+  try {
+    const res = await TLK.apiPost(`/api/pk/${pk.id}/cancel`);
+    applyState(res.state);
+  } catch (err) {
+    TLK.toast(err.message, "error");
+  }
+}
+
+/* ---------- Opponent Picker (for force_pk events) ---------- */
+
+function openPkPickModal() {
+  renderPkPickList();
+  document.getElementById("pk-pick-modal").classList.add("open");
+}
+
+function closePkPickModal() {
+  document.getElementById("pk-pick-modal").classList.remove("open");
+}
+
+function renderPkPickList() {
+  if (!gameState) return;
+  const me = getMyTeam();
+  const busyIds = new Set();
+  (gameState.activePks || []).forEach((p) => { busyIds.add(p.teamA); busyIds.add(p.teamB); });
+
+  const others = gameState.teams.filter((t) => t.id !== TEAM_ID);
+  const ringDist = (a, b) => Math.min((a - b + board.length) % board.length, (b - a + board.length) % board.length);
+  const minDist = Math.min(...others.map((t) => ringDist(me.position, t.position)));
+
+  document.getElementById("pk-pick-list").innerHTML = others.map((t) => {
+    const isBusy = busyIds.has(t.id);
+    const isNearest = !isBusy && ringDist(me.position, t.position) === minDist;
+    const tile = board[t.position] || board[0];
+    return `
+      <button class="btn btn-outline" ${isBusy ? "disabled" : ""}
+        style="flex-direction:column;align-items:flex-start;padding:12px;border-color:${isNearest ? "#ef4444" : t.color};gap:3px;"
+        onclick="startSyncedPkWith(${t.id}, 'event')">
+        <div style="display:flex;align-items:center;gap:6px;width:100%;justify-content:space-between;">
+          <span style="font-size:16px;font-weight:900;">${t.emoji} ${TLK.escapeHtml(t.name)}</span>
+          ${isBusy ? `<span class="pill" style="background:#e2e8f0;color:#475569;font-size:10px;">PK中</span>` : isNearest ? `<span class="pill" style="background:#fee2e2;color:#b91c1c;font-size:10px;">最近!</span>` : ""}
+        </div>
+        <div style="font-size:12px;color:#64748b;">📍 ${tile.icon} ${tile.name}</div>
+      </button>`;
+  }).join("");
+}
+
+async function startSyncedPkWith(opponentId, trigger = "event") {
+  try {
+    const res = await TLK.apiPost("/api/pk/start", { teamId: TEAM_ID, opponentId, trigger });
+    closePkPickModal();
+    applyState(res.state);
+  } catch (err) {
+    TLK.toast(err.message, "error");
+  }
 }
 
 function startPkStopwatch(sec) {
@@ -595,28 +640,6 @@ function stopPkStopwatch() {
   }
   const el = document.getElementById("pk-sw-digits");
   if (el && pkSwRemaining <= 0) el.textContent = "00:00";
-}
-
-async function submitPkWinner(side) {
-  if (!pkSelectedOpponent) {
-    TLK.toast("請先選擇對手組別！", "warning");
-    return;
-  }
-  const winnerId = side === "self" ? TEAM_ID : pkSelectedOpponent;
-  const modeName = pkSelectedMode ? pkSelectedMode.name : "操場 PK";
-  try {
-    const res = await TLK.apiPost("/api/pk/resolve", {
-      teamId: TEAM_ID,
-      opponentId: pkSelectedOpponent,
-      winnerId,
-      modeName,
-    });
-    applyState(res.state);
-    closePkModal();
-    TLK.toast("⚔️ PK 結果已同步至中控台！", "success");
-  } catch (err) {
-    TLK.toast(err.message, "error");
-  }
 }
 
 /* ---------- Standings Modal ---------- */
