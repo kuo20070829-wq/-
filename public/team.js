@@ -32,7 +32,6 @@ async function init() {
     TLK.toast("連線伺服器失敗：" + err.message, "error", 5000);
   }
 
-  document.getElementById("btn-open-pk").addEventListener("click", () => openPkModal());
   document.getElementById("btn-open-standings").addEventListener("click", openStandingsModal);
 
   setInterval(updateTimerTick, 1000);
