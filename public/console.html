@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中控台統計平台 — 台灣小小生活王</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <button id="exit-projector-btn" class="btn btn-dark btn-sm" onclick="toggleProjectorMode()">
+    ✕ 退出雨備投影模式
+  </button>
+
+  <div class="console-shell">
+    <!-- Header Toolbar -->
+    <header class="console-header">
+      <div class="console-brand">
+        <a href="/" style="font-size:26px;" title="回系統入口">🏫</a>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <h1>台灣小小生活王 — 中控台</h1>
+            <span id="conn-dot" class="conn-dot offline"></span>
+          </div>
+          <div style="font-size:12px;color:#94a3b8;" id="bank-summary">新塭國小操場・即時統計平台</div>
+        </div>
+      </div>
+
+      <!-- Synced Countdown Timer -->
+      <div class="timer-cluster">
+        <div id="console-timer" class="timer-digits">90:00</div>
+        <button id="btn-timer-toggle" class="btn btn-success btn-sm" onclick="toggleTimer()">▶️ 開始</button>
+        <button class="btn btn-sm" style="background:#334155;color:#fff;" onclick="adjustTimer(300)">+5分</button>
+        <button class="btn btn-sm" style="background:#334155;color:#fff;" onclick="adjustTimer(-300)">-5分</button>
+        <button class="btn btn-sm" style="background:#334155;color:#fff;" onclick="resetTimer()">重設</button>
+      </div>
+
+      <!-- Control Buttons -->
+      <div class="console-actions">
+        <button class="btn btn-warning btn-sm" onclick="openAnnounceModal()">📢 廣播</button>
+        <button class="btn btn-primary btn-sm" onclick="openQrModal()">📱 手機 QR 連線</button>
+        <button class="btn btn-purple btn-sm" onclick="toggleProjectorMode()">📺 雨備投影模式</button>
+        <button class="btn btn-sm" style="background:#334155;color:#fff;" onclick="exportReport()">📥 匯出紀錄</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmResetGame()">🔄 重置</button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <div class="console-main">
+      <!-- Left: 29-Tile Monopoly Ring Board -->
+      <section class="board-wrap">
+        <div id="monopoly-grid" class="monopoly-grid">
+          <!-- Tiles 0..28 injected by console.js -->
+          <div class="board-center">
+            <div class="center-header">
+              <div>
+                <div style="font-size:12px;font-weight:800;color:#2563eb;letter-spacing:1px;">2027 雲嘉會返服・新塭國小</div>
+                <div style="font-size:26px;font-weight:900;color:#0f172a;">🇹🇼 台灣小小生活王 環島大富翁</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:11px;font-weight:800;color:#64748b;">剩餘比賽時間</div>
+                <div id="center-timer" style="font-size:34px;font-weight:900;font-family:monospace;color:#0f172a;line-height:1;">90:00</div>
+              </div>
+            </div>
+
+            <div id="center-announce"></div>
+
+            <!-- 6-Team Live Podium Grid -->
+            <div id="center-podium" class="center-podium"></div>
+
+            <!-- Latest Live Event Ticker -->
+            <div class="center-ticker">
+              <span class="pill" style="background:#ef4444;color:#fff;flex-shrink:0;">LIVE</span>
+              <div id="center-latest-log" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                等待各組從新塭國小出發...
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Team Management & Live Logs -->
+      <aside class="console-sidebar">
+        <div class="card" style="padding:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <h2 style="margin:0;font-size:16px;font-weight:900;">🏆 即時積分榜＆隊伍管理</h2>
+            <span style="font-size:12px;color:#64748b;">點隊伍可調分／改名</span>
+          </div>
+          <div id="sidebar-leaderboard" class="leaderboard-list"></div>
+        </div>
+
+        <div class="card log-panel" style="padding:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <h2 style="margin:0;font-size:16px;font-weight:900;">📜 即時戰報紀錄</h2>
+            <span id="log-count" style="font-size:12px;color:#64748b;">0 筆</span>
+          </div>
+          <div id="console-logs" class="log-list"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Admin Edit Team Modal -->
+  <div id="edit-team-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title" id="edit-team-title">🛠️ 調整隊伍</h2>
+        <button class="modal-close" onclick="closeModal('edit-team-modal')">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <label style="font-weight:800;font-size:14px;display:block;margin-bottom:6px;">隊伍名稱（可隨時修改）</label>
+          <input id="edit-team-name" class="input" type="text" maxlength="16" />
+        </div>
+        <div>
+          <label style="font-weight:800;font-size:14px;display:block;margin-bottom:6px;">手動加減分（防隊輔按錯）</label>
+          <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-success" onclick="quickDelta(10)">+10 分</button>
+            <button class="btn btn-sm btn-success" onclick="quickDelta(25)">+25 分</button>
+            <button class="btn btn-sm btn-success" onclick="quickDelta(30)">+30 分</button>
+            <button class="btn btn-sm btn-danger" onclick="quickDelta(-10)">-10 分</button>
+            <button class="btn btn-sm btn-danger" onclick="quickDelta(-25)">-25 分</button>
+          </div>
+          <input id="edit-team-delta" class="input" type="number" value="0" placeholder="輸入加減分數，例如 15 或 -5" />
+        </div>
+        <div>
+          <label style="font-weight:800;font-size:14px;display:block;margin-bottom:6px;">修正所在格子</label>
+          <select id="edit-team-pos" class="input"></select>
+        </div>
+        <div>
+          <label style="font-weight:800;font-size:14px;display:block;margin-bottom:6px;">調整原因備註（選填）</label>
+          <input id="edit-team-reason" class="input" type="text" placeholder="例如：補登加分／手滑修正" />
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;cursor:pointer;">
+          <input id="edit-team-clear" type="checkbox" style="width:18px;height:18px;" />
+          同時清除該隊卡住的「待處理任務」狀態（讓隊輔立刻可重骰）
+        </label>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button class="btn btn-outline" onclick="closeModal('edit-team-modal')">取消</button>
+          <button class="btn btn-primary" onclick="saveTeamEdit()">儲存修改</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Announcement Modal -->
+  <div id="announce-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title">📢 全場隊輔手機廣播</h2>
+        <button class="modal-close" onclick="closeModal('announce-modal')">✕</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:14px;color:#475569;">輸入的文字會即時出現在所有 6 位隊輔手機畫面的最上方！</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="btn btn-sm btn-outline" onclick="fillAnnounce('💧 中場補水時間！各組記得讓小朋友喝口水休息一下！')">💧 提醒喝水</button>
+        <button class="btn btn-sm btn-outline" onclick="fillAnnounce('🔥 最後 15 分鐘衝刺！快去搶高分和 PK！')">🔥 最後衝刺</button>
+        <button class="btn btn-sm btn-outline" onclick="fillAnnounce('🏫 剩餘 3 分鐘！完成這題就帶隊回集合點喔！')">🏫 準備集合</button>
+      </div>
+      <input id="announce-input" class="input" type="text" placeholder="輸入廣播訊息..." />
+      <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="sendAnnouncement('')">清除目前廣播</button>
+        <button class="btn btn-warning" onclick="sendAnnouncement()">送出廣播</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Connect Modal -->
+  <div id="qr-modal" class="modal-backdrop">
+    <div class="modal-box" style="text-align:center;">
+      <div class="modal-header">
+        <h2 class="modal-title">📱 隊輔手機掃碼連線</h2>
+        <button class="modal-close" onclick="closeModal('qr-modal')">✕</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:14px;color:#475569;">
+        請 6 位隊輔打開手機相機掃描下方 QR Code，選擇自己的組別即可操作！
+      </p>
+      <div style="background:#f8fafc;border:2px solid var(--border);border-radius:16px;padding:16px;display:inline-block;margin-bottom:12px;">
+        <img id="qr-img" src="" alt="QR Code" style="width:220px;height:220px;display:block;border-radius:8px;" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <input id="qr-url-input" class="input" type="text" readonly style="text-align:center;font-weight:700;font-family:monospace;" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="btn btn-primary btn-sm" onclick="copyQrUrl()">📋 複製網址</button>
+        <a href="/team?team=1" target="_blank" class="btn btn-outline btn-sm">📱 開新分頁預覽第一組手機畫面</a>
+      </div>
+      <div style="font-size:12px;color:#64748b;text-align:left;background:#eff6ff;padding:10px 12px;border-radius:10px;">
+        💡 <b>操場 4G/5G 連線提示</b>：若目前在本機測試（localhost／區域 IP），請將專案免費部署到 Render／Zeabur，或使用 <code>cloudflared tunnel --url http://localhost:8080</code> 產生公開 HTTPS 網址，再打開中控台，此 QR Code 就會自動變成全世界手機都能掃的公開網址！
+      </div>
+    </div>
+  </div>
+
+  <script src="/common.js"></script>
+  <script src="/console.js"></script>
+</body>
+</html>

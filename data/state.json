@@ -1,0 +1,163 @@
+{
+  "config": {
+    "lapBonus": 30,
+    "correctPoints": 10,
+    "pkWinPoints": 25,
+    "pkLosePoints": 5,
+    "durationSeconds": 5400
+  },
+  "timer": {
+    "running": false,
+    "remainingSeconds": 5400,
+    "lastTickTs": null
+  },
+  "teams": [
+    {
+      "id": 1,
+      "name": "第一組",
+      "color": "#EF4444",
+      "emoji": "🔴",
+      "position": 0,
+      "laps": 0,
+      "score": 0,
+      "doubleNext": false,
+      "extraRoll": false,
+      "stats": {
+        "rolls": 0,
+        "correct": 0,
+        "wrong": 0,
+        "events": 0,
+        "pkWins": 0,
+        "pkLosses": 0
+      },
+      "usedQuestions": [],
+      "usedEvents": [],
+      "pending": null
+    },
+    {
+      "id": 2,
+      "name": "第二組",
+      "color": "#2563EB",
+      "emoji": "🔵",
+      "position": 0,
+      "laps": 0,
+      "score": 0,
+      "doubleNext": false,
+      "extraRoll": false,
+      "stats": {
+        "rolls": 0,
+        "correct": 0,
+        "wrong": 0,
+        "events": 0,
+        "pkWins": 0,
+        "pkLosses": 0
+      },
+      "usedQuestions": [],
+      "usedEvents": [],
+      "pending": null
+    },
+    {
+      "id": 3,
+      "name": "第三組",
+      "color": "#10B981",
+      "emoji": "🟢",
+      "position": 0,
+      "laps": 0,
+      "score": 0,
+      "doubleNext": false,
+      "extraRoll": false,
+      "stats": {
+        "rolls": 0,
+        "correct": 0,
+        "wrong": 0,
+        "events": 0,
+        "pkWins": 0,
+        "pkLosses": 0
+      },
+      "usedQuestions": [],
+      "usedEvents": [],
+      "pending": null
+    },
+    {
+      "id": 4,
+      "name": "第四組",
+      "color": "#F59E0B",
+      "emoji": "🟡",
+      "position": 0,
+      "laps": 0,
+      "score": 0,
+      "doubleNext": false,
+      "extraRoll": false,
+      "stats": {
+        "rolls": 0,
+        "correct": 0,
+        "wrong": 0,
+        "events": 0,
+        "pkWins": 0,
+        "pkLosses": 0
+      },
+      "usedQuestions": [],
+      "usedEvents": [],
+      "pending": null
+    },
+    {
+      "id": 5,
+      "name": "第五組",
+      "color": "#8B5CF6",
+      "emoji": "🟣",
+      "position": 0,
+      "laps": 0,
+      "score": 0,
+      "doubleNext": false,
+      "extraRoll": false,
+      "stats": {
+        "rolls": 0,
+        "correct": 0,
+        "wrong": 0,
+        "events": 0,
+        "pkWins": 0,
+        "pkLosses": 0
+      },
+      "usedQuestions": [],
+      "usedEvents": [],
+      "pending": null
+    },
+    {
+      "id": 6,
+      "name": "第六組",
+      "color": "#EC4899",
+      "emoji": "🩷",
+      "position": 0,
+      "laps": 0,
+      "score": 0,
+      "doubleNext": false,
+      "extraRoll": false,
+      "stats": {
+        "rolls": 0,
+        "correct": 0,
+        "wrong": 0,
+        "events": 0,
+        "pkWins": 0,
+        "pkLosses": 0
+      },
+      "usedQuestions": [],
+      "usedEvents": [],
+      "pending": null
+    }
+  ],
+  "usedPkTrivia": [],
+  "usedCharades": [],
+  "usedChainTopics": [],
+  "usedTaiwanese": [],
+  "logs": [
+    {
+      "id": 1,
+      "ts": 1798475982.0368204,
+      "timeStr": "00:39:42",
+      "type": "system",
+      "message": "🏫 台灣小小生活王系統啟動！各組準備從新塭國小出發！"
+    }
+  ],
+  "logSeq": 2,
+  "announcement": null
+}

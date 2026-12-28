@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣小小生活王 — 系統入口</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="landing-wrap">
+    <div class="hero-banner">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <span class="pill" style="background:rgba(255,255,255,0.22);color:#fff;">2027 雲嘉會返服教案・新塭國小操場</span>
+        <span class="pill" id="meta-pill" style="background:rgba(15,23,42,0.28);color:#fff;">載入題庫中...</span>
+      </div>
+      <h1>🏫 台灣小小生活王</h1>
+      <p>操場真人版環島大富翁即時系統 — 隊輔手機操作擲骰、抽題、突發事件與 PK，中控台即時同步統計！</p>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+      <div>
+        <h2 style="margin:0 0 4px;font-size:20px;">💻 中控台統計平台（電腦／平板／雨備投影）</h2>
+        <div style="color:var(--text-muted);font-size:14px;">即時查看 29 格地圖棋子、6 組排名、倒數計時、動態戰報與手動微調</div>
+      </div>
+      <a href="/console" class="btn btn-dark" style="min-width:170px;">進入中控台 →</a>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 4px;font-size:20px;">📱 隊輔手機操作入口</h2>
+      <div style="color:var(--text-muted);font-size:14px;">請點選你負責帶隊的組別直接進入（支援即時斷線自動重連）</div>
+      <div id="team-portal" class="team-grid-portal"></div>
+    </div>
+  </div>
+
+  <script src="/common.js"></script>
+  <script>
+    let board = [];
+    async function init() {
+      const boot = await TLK.apiGet("/api/bootstrap");
+      board = boot.board;
+      document.getElementById("meta-pill").textContent =
+        `29 格環島｜${boot.totalQuestions} 題縣市題｜${boot.totalEvents} 突發事件｜${boot.totalPkTrivia} 題 PK 庫`;
+      render(boot.state);
+      TLK.connectStream(render);
+    }
+
+    function render(state) {
+      const wrap = document.getElementById("team-portal");
+      wrap.innerHTML = state.teams.map(t => {
+        const tile = board[t.position] || { icon: "🏫", name: "新塭國小" };
+        return `
+          <a class="team-portal-card" href="/team?team=${t.id}" style="border-color:${t.color};">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:24px;">${t.emoji}</span>
+              <span class="pill" style="background:${t.color};color:#fff;">${t.score} 分</span>
+            </div>
+            <div style="font-size:19px;font-weight:900;color:#0f172a;">${TLK.escapeHtml(t.name)}</div>
+            <div style="font-size:13px;color:#475569;font-weight:700;">
+              📍 [${String(t.position).padStart(2, "0")}] ${tile.icon} ${tile.name}
+            </div>
+            <div style="font-size:12px;color:#64748b;">已繞 ${t.laps} 圈・點此進入操作 →</div>
+          </a>
+        `;
+      }).join("");
+    }
+
+    init().catch(err => TLK.toast(err.message, "error"));
+  </script>
+</body>
+</html>

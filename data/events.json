@@ -1,0 +1,162 @@
+[
+  {
+    "id": "ev_01",
+    "title": "放學回校啦！",
+    "icon": "🏠",
+    "category": "移動",
+    "description": "老師點名囉！全組立刻跑回起點「新塭國小」集合！（註：被送回起點不算繞完一圈）",
+    "effect": { "type": "goto_start" }
+  },
+  {
+    "id": "ev_02",
+    "title": "狹路相逢！",
+    "icon": "⚔️",
+    "category": "PK",
+    "description": "立刻移動到操場上「離你們最近的一組」旁邊，強制發起一場 PK！",
+    "effect": { "type": "force_pk" }
+  },
+  {
+    "id": "ev_03",
+    "title": "搭台灣高鐵飆速！",
+    "icon": "🚄",
+    "category": "移動",
+    "description": "坐上高鐵一路向北衝！立刻往前移動 5 格（如果經過新塭國小，照算繞完一圈 +30 分！）",
+    "effect": { "type": "move_steps", "steps": 5 }
+  },
+  {
+    "id": "ev_04",
+    "title": "蘇花公路小塞車",
+    "icon": "🚧",
+    "category": "移動",
+    "description": "前方連假大塞車，只好先倒車找休息站！往後退 3 格（不用答該格題目）。",
+    "effect": { "type": "move_steps", "steps": -3 }
+  },
+  {
+    "id": "ev_05",
+    "title": "離島機票中獎！",
+    "icon": "✈️",
+    "category": "移動",
+    "description": "抽中免費離島機票！立刻傳送到澎湖、金門或馬祖其中一格，且下一題縣市題得分變「雙倍」！",
+    "effect": { "type": "teleport_island" }
+  },
+  {
+    "id": "ev_06",
+    "title": "順風騎單車",
+    "icon": "🚲",
+    "category": "移動",
+    "description": "東北季風從背後推一把！立刻往前移動 3 格（若經過起點算繞完一圈）。",
+    "effect": { "type": "move_steps", "steps": 3 }
+  },
+  {
+    "id": "ev_07",
+    "title": "過年領紅包！",
+    "icon": "🧧",
+    "category": "分數",
+    "description": "阿公阿嬤塞紅包給大家買糖果，直接獲得 +15 分！",
+    "effect": { "type": "score", "delta": 15 }
+  },
+  {
+    "id": "ev_08",
+    "title": "逛夜市吃太飽",
+    "icon": "🧋",
+    "category": "分數",
+    "description": "在夜市買了雞排、珍奶跟地瓜球，錢包瘦了一點點，小小扣 5 分！",
+    "effect": { "type": "score", "delta": -5 }
+  },
+  {
+    "id": "ev_09",
+    "title": "雙倍積分護身符",
+    "icon": "🔥",
+    "category": "增益",
+    "description": "獲得學霸光環！下一次答對縣市題目時，得分直接加倍（+20 分）！",
+    "effect": { "type": "double_next" }
+  },
+  {
+    "id": "ev_10",
+    "title": "免費再骰一次！",
+    "icon": "🎲",
+    "category": "增益",
+    "description": "全隊腳步超輕盈！立刻獲得免費再擲一次骰子的機會！",
+    "effect": { "type": "extra_roll" }
+  },
+  {
+    "id": "ev_11",
+    "title": "暖心愛心分享",
+    "icon": "🎁",
+    "category": "互動",
+    "description": "分享快樂加倍！系統會幫目前分數最低的別組 +10 分，你們也能獲得愛心獎勵 +15 分！",
+    "effect": { "type": "share_lowest", "selfDelta": 15, "otherDelta": 10 }
+  },
+  {
+    "id": "ev_12",
+    "title": "海邊怪風來襲！",
+    "icon": "🌪️",
+    "category": "任務",
+    "description": "5 秒內全組手拉手蹲下大喊「抓緊囉！」完成就保住分數還 +10 分，沒做到會被吹走 -10 分！",
+    "effect": { "type": "challenge_score", "successDelta": 10, "failDelta": -10 }
+  },
+  {
+    "id": "ev_13",
+    "title": "補水補給站",
+    "icon": "💧",
+    "category": "任務",
+    "description": "太陽好熱情！全組每人喝一口水（或原地深呼吸 5 秒），立刻獲得健康獎 +10 分！",
+    "effect": { "type": "challenge_score", "successDelta": 10, "failDelta": 0 }
+  },
+  {
+    "id": "ev_14",
+    "title": "操場大聲公",
+    "icon": "🎤",
+    "category": "任務",
+    "description": "全組面向中控台一起大喊「台灣小小生活王，我們最棒！」隊輔覺得夠大聲就 +15 分！",
+    "effect": { "type": "challenge_score", "successDelta": 15, "failDelta": 0 }
+  },
+  {
+    "id": "ev_15",
+    "title": "尋找中控台神秘人",
+    "icon": "🏃",
+    "category": "任務",
+    "description": "派 1 位代表跑去跟中控台哥哥姐姐擊掌，並說出一樣台灣美食，成功回來 +20 分！",
+    "effect": { "type": "challenge_score", "successDelta": 20, "failDelta": 0 }
+  },
+  {
+    "id": "ev_16",
+    "title": "活力開合跳",
+    "icon": "🤸",
+    "category": "任務",
+    "description": "全組一起整齊做完 10 下開合跳！成功完成獲得 +15 分！",
+    "effect": { "type": "challenge_score", "successDelta": 15, "failDelta": 0 }
+  },
+  {
+    "id": "ev_17",
+    "title": "人肉台北 101 合照",
+    "icon": "📸",
+    "category": "任務",
+    "description": "全組在操場一起擺出「超高台北 101」或「大愛心」姿勢讓隊輔拍照，過關 +15 分！",
+    "effect": { "type": "challenge_score", "successDelta": 15, "failDelta": 0 }
+  },
+  {
+    "id": "ev_18",
+    "title": "台語小天才考驗",
+    "icon": "🗣️",
+    "category": "任務",
+    "description": "全組一起用台語念出「台灣真好玩，謝謝大家（多謝逐家）」，念完就 +15 分！",
+    "effect": { "type": "challenge_score", "successDelta": 15, "failDelta": 0 }
+  },
+  {
+    "id": "ev_19",
+    "title": "向領先隊下戰帖！",
+    "icon": "🏆",
+    "category": "PK",
+    "description": "膽量爆發！立刻找場上離你們最近（或目前領先）的小組來一場 PK，贏家拿滿分！",
+    "effect": { "type": "force_pk" }
+  },
+  {
+    "id": "ev_20",
+    "title": "小偷怪盜出沒",
+    "icon": "🎭",
+    "category": "互動",
+    "description": "派出一名代表跟隊輔猜拳（三戰兩勝），贏了就能從目前排在你們前面一名的小組偷走 10 分！",
+    "effect": { "type": "steal_ahead", "amount": 10 }
+  }
+]
