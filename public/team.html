@@ -97,24 +97,17 @@
         <div id="pk-opponents" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;"></div>
       </div>
 
-      <!-- Step 2: Draw Mode -->
-      <div style="margin-bottom:14px;">
-        <div style="font-weight:800;font-size:14px;margin-bottom:6px;">2️⃣ 抽取（或自選）PK 遊戲：</div>
-        <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin-bottom:8px;">
-          <button class="btn btn-warning btn-sm" style="padding:10px;" onclick="drawPkMode()">🎰 隨機全抽</button>
-          <button class="btn btn-primary btn-sm" style="padding:10px;" onclick="drawPkMode('knowledge')">🧠 抽知識</button>
-          <button class="btn btn-purple btn-sm" style="padding:10px;" onclick="drawPkMode('action')">🏃 抽動作</button>
-        </div>
-        <select id="pk-mode-select" class="input" style="font-size:14px;padding:8px 10px;" onchange="onSelectPkMode(this.value)">
-          <option value="">-- 或直接手動指定 PK 項目 --</option>
-        </select>
+      <!-- Step 2: Auto-Drawn PK Mode -->
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <div style="font-weight:800;font-size:14px;">2️⃣ 系統已自動抽出 PK 項目：</div>
+        <button class="btn btn-warning btn-sm" onclick="drawPkMode()">🔄 換抽別的 PK</button>
       </div>
 
       <!-- Chosen Mode Panel -->
-      <div id="pk-mode-panel" style="display:none;background:#fffbeb;border:2px solid #f59e0b;border-radius:14px;padding:14px;margin-bottom:14px;">
+      <div id="pk-mode-panel" style="background:#fffbeb;border:2px solid #f59e0b;border-radius:14px;padding:14px;margin-bottom:14px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <div id="pk-mode-title" style="font-size:20px;font-weight:900;color:#92400e;"></div>
-          <span id="pk-mode-badge" class="pill" style="background:#f59e0b;color:#fff;"></span>
+          <div id="pk-mode-title" style="font-size:20px;font-weight:900;color:#92400e;">🎰 系統抽籤中...</div>
+          <span id="pk-mode-badge" class="pill" style="background:#f59e0b;color:#fff;">自動抽籤</span>
         </div>
         <div id="pk-mode-rule" style="font-size:14px;color:#78350f;font-weight:700;margin-top:6px;"></div>
 

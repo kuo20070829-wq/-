@@ -5,7 +5,9 @@
     "icon": "🏠",
     "category": "移動",
     "description": "老師點名囉！全組立刻跑回起點「新塭國小」集合！（註：被送回起點不算繞完一圈）",
-    "effect": { "type": "goto_start" }
+    "effect": {
+      "type": "goto_start"
+    }
   },
   {
     "id": "ev_02",
@@ -13,7 +15,9 @@
     "icon": "⚔️",
     "category": "PK",
     "description": "立刻移動到操場上「離你們最近的一組」旁邊，強制發起一場 PK！",
-    "effect": { "type": "force_pk" }
+    "effect": {
+      "type": "force_pk"
+    }
   },
   {
     "id": "ev_03",
@@ -21,7 +25,10 @@
     "icon": "🚄",
     "category": "移動",
     "description": "坐上高鐵一路向北衝！立刻往前移動 5 格（如果經過新塭國小，照算繞完一圈 +30 分！）",
-    "effect": { "type": "move_steps", "steps": 5 }
+    "effect": {
+      "type": "move_steps",
+      "steps": 5
+    }
   },
   {
     "id": "ev_04",
@@ -29,7 +36,10 @@
     "icon": "🚧",
     "category": "移動",
     "description": "前方連假大塞車，只好先倒車找休息站！往後退 3 格（不用答該格題目）。",
-    "effect": { "type": "move_steps", "steps": -3 }
+    "effect": {
+      "type": "move_steps",
+      "steps": -3
+    }
   },
   {
     "id": "ev_05",
@@ -37,7 +47,9 @@
     "icon": "✈️",
     "category": "移動",
     "description": "抽中免費離島機票！立刻傳送到澎湖、金門或馬祖其中一格，且下一題縣市題得分變「雙倍」！",
-    "effect": { "type": "teleport_island" }
+    "effect": {
+      "type": "teleport_island"
+    }
   },
   {
     "id": "ev_06",
@@ -45,7 +57,10 @@
     "icon": "🚲",
     "category": "移動",
     "description": "東北季風從背後推一把！立刻往前移動 3 格（若經過起點算繞完一圈）。",
-    "effect": { "type": "move_steps", "steps": 3 }
+    "effect": {
+      "type": "move_steps",
+      "steps": 3
+    }
   },
   {
     "id": "ev_07",
@@ -53,7 +68,10 @@
     "icon": "🧧",
     "category": "分數",
     "description": "阿公阿嬤塞紅包給大家買糖果，直接獲得 +15 分！",
-    "effect": { "type": "score", "delta": 15 }
+    "effect": {
+      "type": "score",
+      "delta": 15
+    }
   },
   {
     "id": "ev_08",
@@ -61,7 +79,10 @@
     "icon": "🧋",
     "category": "分數",
     "description": "在夜市買了雞排、珍奶跟地瓜球，錢包瘦了一點點，小小扣 5 分！",
-    "effect": { "type": "score", "delta": -5 }
+    "effect": {
+      "type": "score",
+      "delta": -5
+    }
   },
   {
     "id": "ev_09",
@@ -69,7 +90,9 @@
     "icon": "🔥",
     "category": "增益",
     "description": "獲得學霸光環！下一次答對縣市題目時，得分直接加倍（+20 分）！",
-    "effect": { "type": "double_next" }
+    "effect": {
+      "type": "double_next"
+    }
   },
   {
     "id": "ev_10",
@@ -77,7 +100,9 @@
     "icon": "🎲",
     "category": "增益",
     "description": "全隊腳步超輕盈！立刻獲得免費再擲一次骰子的機會！",
-    "effect": { "type": "extra_roll" }
+    "effect": {
+      "type": "extra_roll"
+    }
   },
   {
     "id": "ev_11",
@@ -85,7 +110,11 @@
     "icon": "🎁",
     "category": "互動",
     "description": "分享快樂加倍！系統會幫目前分數最低的別組 +10 分，你們也能獲得愛心獎勵 +15 分！",
-    "effect": { "type": "share_lowest", "selfDelta": 15, "otherDelta": 10 }
+    "effect": {
+      "type": "share_lowest",
+      "selfDelta": 15,
+      "otherDelta": 10
+    }
   },
   {
     "id": "ev_12",
@@ -93,7 +122,11 @@
     "icon": "🌪️",
     "category": "任務",
     "description": "5 秒內全組手拉手蹲下大喊「抓緊囉！」完成就保住分數還 +10 分，沒做到會被吹走 -10 分！",
-    "effect": { "type": "challenge_score", "successDelta": 10, "failDelta": -10 }
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": -10
+    }
   },
   {
     "id": "ev_13",
@@ -101,7 +134,11 @@
     "icon": "💧",
     "category": "任務",
     "description": "太陽好熱情！全組每人喝一口水（或原地深呼吸 5 秒），立刻獲得健康獎 +10 分！",
-    "effect": { "type": "challenge_score", "successDelta": 10, "failDelta": 0 }
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": 0
+    }
   },
   {
     "id": "ev_14",
@@ -109,7 +146,11 @@
     "icon": "🎤",
     "category": "任務",
     "description": "全組面向中控台一起大喊「台灣小小生活王，我們最棒！」隊輔覺得夠大聲就 +15 分！",
-    "effect": { "type": "challenge_score", "successDelta": 15, "failDelta": 0 }
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": 0
+    }
   },
   {
     "id": "ev_15",
@@ -117,7 +158,11 @@
     "icon": "🏃",
     "category": "任務",
     "description": "派 1 位代表跑去跟中控台哥哥姐姐擊掌，並說出一樣台灣美食，成功回來 +20 分！",
-    "effect": { "type": "challenge_score", "successDelta": 20, "failDelta": 0 }
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 20,
+      "failDelta": 0
+    }
   },
   {
     "id": "ev_16",
@@ -125,7 +170,11 @@
     "icon": "🤸",
     "category": "任務",
     "description": "全組一起整齊做完 10 下開合跳！成功完成獲得 +15 分！",
-    "effect": { "type": "challenge_score", "successDelta": 15, "failDelta": 0 }
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": 0
+    }
   },
   {
     "id": "ev_17",
@@ -133,7 +182,11 @@
     "icon": "📸",
     "category": "任務",
     "description": "全組在操場一起擺出「超高台北 101」或「大愛心」姿勢讓隊輔拍照，過關 +15 分！",
-    "effect": { "type": "challenge_score", "successDelta": 15, "failDelta": 0 }
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": 0
+    }
   },
   {
     "id": "ev_18",
@@ -141,7 +194,11 @@
     "icon": "🗣️",
     "category": "任務",
     "description": "全組一起用台語念出「台灣真好玩，謝謝大家（多謝逐家）」，念完就 +15 分！",
-    "effect": { "type": "challenge_score", "successDelta": 15, "failDelta": 0 }
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": 0
+    }
   },
   {
     "id": "ev_19",
@@ -149,7 +206,9 @@
     "icon": "🏆",
     "category": "PK",
     "description": "膽量爆發！立刻找場上離你們最近（或目前領先）的小組來一場 PK，贏家拿滿分！",
-    "effect": { "type": "force_pk" }
+    "effect": {
+      "type": "force_pk"
+    }
   },
   {
     "id": "ev_20",
@@ -157,6 +216,708 @@
     "icon": "🎭",
     "category": "互動",
     "description": "派出一名代表跟隊輔猜拳（三戰兩勝），贏了就能從目前排在你們前面一名的小組偷走 10 分！",
-    "effect": { "type": "steal_ahead", "amount": 10 }
+    "effect": {
+      "type": "steal_ahead",
+      "amount": 10
+    }
+  },
+  {
+    "id": "ev_21",
+    "title": "天燈祈福",
+    "icon": "🏮",
+    "category": "機會",
+    "description": "全組雙手合十許下一個願望 5 秒，完成獲得 +15 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_22",
+    "title": "機場迎賓",
+    "icon": "✈️",
+    "category": "機會",
+    "description": "全組面向操場上最近的一組熱情揮手問好，完成獲得 +10 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_23",
+    "title": "埤塘護水",
+    "icon": "🌊",
+    "category": "機會",
+    "description": "全組以雙手在胸前做出水波浪動作 5 秒，完成獲得 +10 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_24",
+    "title": "三星蔥加油",
+    "icon": "🧅",
+    "category": "機會",
+    "description": "全組原地舉手 3 次並大喊加油口號，完成獲得 +10 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_25",
+    "title": "油桐花雨",
+    "icon": "🌸",
+    "category": "機會",
+    "description": "全組原地做出油桐花飄落手勢並定格 5 秒，完成獲得 +10 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_26",
+    "title": "珍奶搖搖樂",
+    "icon": "🧋",
+    "category": "機會",
+    "description": "全組一起搖手 5 秒模仿搖珍珠奶茶，並大喊自己最愛的甜度，完成 +10 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_27",
+    "title": "大佛靜心",
+    "icon": "🪷",
+    "category": "機會",
+    "description": "全組張開眼睛保持微笑不動 5 秒，完成獲得 +15 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_28",
+    "title": "日月潭划槳",
+    "icon": "🚣",
+    "category": "機會",
+    "description": "全組一起做划船划槳動作 6 下，完成獲得 +10 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_29",
+    "title": "布袋戲登場",
+    "icon": "🎭",
+    "category": "機會",
+    "description": "派出 2 位組員擺出布袋戲大俠登場定格姿勢 3 秒並配音，完成 +15 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_30",
+    "title": "阿里山鳴笛",
+    "icon": "🚂",
+    "category": "機會",
+    "description": "全組一起拉汽笛手勢模仿火車「嗚～嗚～」3 秒，完成 +10 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_31",
+    "title": "龍虎塔祈福",
+    "icon": "🐉",
+    "category": "機會",
+    "description": "全組一起大聲喊出「龍口進、虎口出，好運通通來！」完成 +15 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_32",
+    "title": "黑鮪魚豐收",
+    "icon": "🐟",
+    "category": "機會",
+    "description": "全組雙手合十模仿黑鮪魚在海裡游泳 5 秒，完成獲得 +15 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_33",
+    "title": "墾丁陽光",
+    "icon": "🕶️",
+    "category": "機會",
+    "description": "全組比出戴墨鏡手勢擺拍帥氣姿勢，完成獲得 +10 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_34",
+    "title": "熱氣球升空",
+    "icon": "🎈",
+    "category": "機會",
+    "description": "全組在原地慢慢舉高雙手模仿熱氣球升空，完成獲得 +15 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_35",
+    "title": "雙心石滬",
+    "icon": "💕",
+    "category": "機會",
+    "description": "全組各自比出大愛心手勢，完成獲得 +15 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_36",
+    "title": "在地小導遊",
+    "icon": "🗺️",
+    "category": "機會",
+    "description": "組員合作在 10 秒內正確唸出 3 個台灣縣市名字，完成獲得 +15 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_37",
+    "title": "台灣黑熊出沒",
+    "icon": "🐻",
+    "category": "機會",
+    "description": "全組雙手在胸前比出可愛大熊掌並喊一聲「吼～」，完成 +10 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_38",
+    "title": "石虎保育員",
+    "icon": "🐱",
+    "category": "機會",
+    "description": "全組一起優雅地做出石虎貓步走 3 步，完成獲得 +15 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_39",
+    "title": "藍鵲飛翔",
+    "icon": "🐦",
+    "category": "機會",
+    "description": "全組張開雙臂上下揮動 5 秒模仿台灣藍鵲展翅，完成 +10 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_40",
+    "title": "夜市小吃王",
+    "icon": "🍢",
+    "category": "機會",
+    "description": "全組在 10 秒內說出 3 種不同的台灣夜市美食，完成獲得 +15 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_41",
+    "title": "燈塔指引",
+    "icon": "🗼",
+    "category": "機會",
+    "description": "全組單手舉高緩慢畫出燈塔光束 5 秒，完成獲得 +10 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_42",
+    "title": "順風前行",
+    "icon": "💨",
+    "category": "移動",
+    "description": "九降風幫你們加速！立刻往前移動 2 格（經過起點照算繞圈）！",
+    "effect": {
+      "type": "move_steps",
+      "steps": 2
+    }
+  },
+  {
+    "id": "ev_43",
+    "title": "記憶大考驗",
+    "icon": "🧠",
+    "category": "機會",
+    "description": "不看地圖說出剛剛經過的 1 個台灣縣市名稱，答對獲得 +15 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_44",
+    "title": "愛護海洋",
+    "icon": "🌊",
+    "category": "機會",
+    "description": "全組一起做淨灘撿垃圾動作 3 下並喊「愛護地球！」，完成 +10 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_45",
+    "title": "漁港拍賣喊價",
+    "icon": "🐟",
+    "category": "機會",
+    "description": "推派 1 位組員模仿漁港或夜市老闆叫賣，全組拍手喊「成交！」+15 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_46",
+    "title": "端午划龍舟",
+    "icon": "🐲",
+    "category": "機會",
+    "description": "全組排成一排坐姿或站姿划龍舟 6 下並喊「嘿咻！」，完成 +10 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_47",
+    "title": "中秋烤肉趣",
+    "icon": "🍖",
+    "category": "機會",
+    "description": "全組模仿搧風烤肉並聞香說「好香喔！」，完成獲得 +10 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_48",
+    "title": "棒球應援團",
+    "icon": "⚾",
+    "category": "機會",
+    "description": "全組一起做出全壘打揮棒動作並喊「全壘打！」，完成獲得 +15 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_49",
+    "title": "賞鯨驚喜",
+    "icon": "🐳",
+    "category": "機會",
+    "description": "全組用雙手比出鯨魚跳出海面的弧線手勢，完成獲得 +15 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_50",
+    "title": "水果拼盤",
+    "icon": "🥭",
+    "category": "機會",
+    "description": "組員在 10 秒內說出 3 種台灣盛產水果（例：芒果、鳳梨、釋迦），完成 +10 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_51",
+    "title": "觀光旅遊補助",
+    "icon": "🎟️",
+    "category": "分數",
+    "description": "獲得台灣觀光旅遊獎金！直接獲得 +10 分！",
+    "effect": {
+      "type": "score",
+      "delta": 10
+    }
+  },
+  {
+    "id": "ev_52",
+    "title": "幸運星降臨",
+    "icon": "🌟",
+    "category": "分數",
+    "description": "超級幸運星掉在你們頭上！直接獲得 +20 分！",
+    "effect": {
+      "type": "score",
+      "delta": 20
+    }
+  },
+  {
+    "id": "ev_53",
+    "title": "友善好鄰居",
+    "icon": "🤝",
+    "category": "互動",
+    "description": "展現最佳風度！系統幫目前分數最低的別組 +10 分，你們自己獲得 +15 分！",
+    "effect": {
+      "type": "share_lowest",
+      "selfDelta": 15,
+      "otherDelta": 10
+    }
+  },
+  {
+    "id": "ev_54",
+    "title": "學霸加持卡",
+    "icon": "📚",
+    "category": "增益",
+    "description": "文昌帝君保佑！下一題縣市知識題答對時，分數直接變雙倍（+20 分）！",
+    "effect": {
+      "type": "double_next"
+    }
+  },
+  {
+    "id": "ev_55",
+    "title": "高鐵快車券",
+    "icon": "🚄",
+    "category": "移動",
+    "description": "搭上直達高鐵！立刻往前移動 4 格（若經過起點算繞完一圈 +30 分）！",
+    "effect": {
+      "type": "move_steps",
+      "steps": 4
+    }
+  },
+  {
+    "id": "ev_56",
+    "title": "地震防災演練",
+    "icon": "⛑️",
+    "category": "命運",
+    "description": "全組一起大聲念出地震避難口訣「趴下、掩護、穩住」！念對保分還 +10 分，念錯 -5 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": -5
+    }
+  },
+  {
+    "id": "ev_57",
+    "title": "忘記帶雨傘",
+    "icon": "☔",
+    "category": "命運",
+    "description": "基隆午後突然下起大雨！全組抱頭遮雨 5 秒，沒做到會淋濕 -5 分，做到 +5 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 5,
+      "failDelta": -5
+    }
+  },
+  {
+    "id": "ev_58",
+    "title": "高鐵小誤點",
+    "icon": "🚆",
+    "category": "移動",
+    "description": "列車訊號異常稍微倒車！往後退 1 格（不需答該格題目）。",
+    "effect": {
+      "type": "move_steps",
+      "steps": -1
+    }
+  },
+  {
+    "id": "ev_59",
+    "title": "落山風吹襲",
+    "icon": "🌬️",
+    "category": "命運",
+    "description": "屏東恆春落山風來啦！全組頂風前傾比出擋風姿勢 5 秒，撐住不扣分還 +5 分，失敗 -5 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 5,
+      "failDelta": -5
+    }
+  },
+  {
+    "id": "ev_60",
+    "title": "憋笑大考驗",
+    "icon": "🤭",
+    "category": "命運",
+    "description": "全組互相對看憋笑 5 秒！沒人笑出聲就 +15 分，笑出來就 -5 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": -5
+    }
+  },
+  {
+    "id": "ev_61",
+    "title": "挑戰時刻！",
+    "icon": "⚔️",
+    "category": "PK",
+    "description": "命運的號角響起！立刻指定場上任一組（或最近一組）進行一場 PK！",
+    "effect": {
+      "type": "force_pk"
+    }
+  },
+  {
+    "id": "ev_62",
+    "title": "票價維護費",
+    "icon": "🎫",
+    "category": "分數",
+    "description": "環島車票小漲價，扣除 5 分交通維護費！",
+    "effect": {
+      "type": "score",
+      "delta": -5
+    }
+  },
+  {
+    "id": "ev_63",
+    "title": "突發縣市點名",
+    "icon": "📣",
+    "category": "命運",
+    "description": "隊輔隨機點 1 位組員，5 秒內說出 1 個台灣縣市名！答對 +10 分，答不出 -5 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": -5
+    }
+  },
+  {
+    "id": "ev_64",
+    "title": "考官突擊！",
+    "icon": "👑",
+    "category": "PK",
+    "description": "向強者挑戰！立刻找目前領先或距離最近的一組進行一場 PK！",
+    "effect": {
+      "type": "force_pk"
+    }
+  },
+  {
+    "id": "ev_65",
+    "title": "時間倒流",
+    "icon": "⏪",
+    "category": "移動",
+    "description": "搭上時光機倒退一下！棋子往後退 2 格（不觸發該格題目）。",
+    "effect": {
+      "type": "move_steps",
+      "steps": -2
+    }
+  },
+  {
+    "id": "ev_66",
+    "title": "單行道管制",
+    "icon": "➡️",
+    "category": "移動",
+    "description": "前方單行道順向引導！往前移動 1 格（經過起點算繞圈）。",
+    "effect": {
+      "type": "move_steps",
+      "steps": 1
+    }
+  },
+  {
+    "id": "ev_67",
+    "title": "紅綠燈大挑戰",
+    "icon": "🚦",
+    "category": "命運",
+    "description": "隊輔喊紅燈舉手停、綠燈踏步走，考 3 次！全組做對 +10 分，有人做錯 -5 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": -5
+    }
+  },
+  {
+    "id": "ev_68",
+    "title": "罰站木頭人",
+    "icon": "🗿",
+    "category": "命運",
+    "description": "全組立正不動當木頭人 5 秒！全員成功 +10 分，有人亂動 -5 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": -5
+    }
+  },
+  {
+    "id": "ev_69",
+    "title": "甜食誘惑",
+    "icon": "🍧",
+    "category": "命運",
+    "description": "10 秒內全組說出 2 種台灣甜點或冰品（例：豆花、芒果冰、麻糬）！成功 +10 分，失敗 -5 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": -5
+    }
+  },
+  {
+    "id": "ev_70",
+    "title": "荷包縮水",
+    "icon": "💸",
+    "category": "分數",
+    "description": "在老街買太多伴手禮荷包縮水啦，小小扣 10 分！",
+    "effect": {
+      "type": "score",
+      "delta": -10
+    }
+  },
+  {
+    "id": "ev_71",
+    "title": "小隊閃電集合",
+    "icon": "🙋",
+    "category": "命運",
+    "description": "3 秒內全組整齊舉高右手示意集合！全員做到 +10 分，太慢 -5 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": -5
+    }
+  },
+  {
+    "id": "ev_72",
+    "title": "默契猜拳測驗",
+    "icon": "✌️",
+    "category": "命運",
+    "description": "全組數到三同時出一樣的拳（剪刀/石頭/布）！超過一半一樣就 +15 分，否則 -5 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 15,
+      "failDelta": -5
+    }
+  },
+  {
+    "id": "ev_73",
+    "title": "文化古蹟快答",
+    "icon": "🏯",
+    "category": "命運",
+    "description": "10 秒內說出 1 處台灣古蹟名稱（例：安平古堡、赤崁樓、鹿港龍山寺）！成功 +10 分，失敗 -5 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": -5
+    }
+  },
+  {
+    "id": "ev_74",
+    "title": "忘記甜度",
+    "icon": "🥤",
+    "category": "命運",
+    "description": "全組一起大喊「老闆，我要無糖微冰！」完成過關還獲得 +5 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 5,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_75",
+    "title": "噪音管制小聲說",
+    "icon": "🤫",
+    "category": "命運",
+    "description": "圖書館經過！全組比出「噓」手勢安靜 5 秒，做到獲得 +10 分，破功 -5 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": -5
+    }
+  },
+  {
+    "id": "ev_76",
+    "title": "動物變身術",
+    "icon": "🦌",
+    "category": "命運",
+    "description": "全組一起在 5 秒內比出同一種可愛動物姿勢，做到獲得 +10 分！",
+    "effect": {
+      "type": "challenge_score",
+      "successDelta": 10,
+      "failDelta": 0
+    }
+  },
+  {
+    "id": "ev_77",
+    "title": "港口臨時封閉",
+    "icon": "⚓",
+    "category": "移動",
+    "description": "海象不佳船班延後，退回 1 格等下一班船（不答該格題目）。",
+    "effect": {
+      "type": "move_steps",
+      "steps": -1
+    }
+  },
+  {
+    "id": "ev_78",
+    "title": "雙人 PK 局！",
+    "icon": "🥊",
+    "category": "PK",
+    "description": "立刻找順時針方向最靠近你們的另一組進行一場 PK 對決！",
+    "effect": {
+      "type": "force_pk"
+    }
+  },
+  {
+    "id": "ev_79",
+    "title": "超級幸運轉折",
+    "icon": "🎲",
+    "category": "增益",
+    "description": "塞翁失馬焉知非福！立刻獲得一次免費再擲骰子的機會！",
+    "effect": {
+      "type": "extra_roll"
+    }
+  },
+  {
+    "id": "ev_80",
+    "title": "終極怪盜挑戰",
+    "icon": "🕵️",
+    "category": "互動",
+    "description": "派出代表跟隊輔猜拳（三戰兩勝），贏了就能偷走前一名小組 10 分！",
+    "effect": {
+      "type": "steal_ahead",
+      "amount": 10
+    }
   }
 ]

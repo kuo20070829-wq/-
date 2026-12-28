@@ -22,7 +22,6 @@ async function init() {
     const boot = await TLK.apiGet("/api/bootstrap");
     board = boot.board;
     pkModes = boot.pkModes;
-    populatePkSelect();
     applyState(boot.state);
     TLK.connectStream(applyState, (online) => {
       const dot = document.getElementById("conn-dot");
@@ -398,24 +397,32 @@ async function handleResolveEvent(outcome) {
   }
 }
 
-/* ---------- PK Modal Logic ---------- */
-
-function populatePkSelect() {
-  const sel = document.getElementById("pk-mode-select");
-  sel.innerHTML = `<option value="">-- 或直接手動指定 PK 項目 --</option>` +
-    pkModes.map((m) => `<option value="${m.id}">${m.icon} ${m.name}（${m.type === "knowledge" ? "知識" : "動作"}）</option>`).join("");
-}
+/* ---------- PK Modal Logic (Auto-Draw!) ---------- */
 
 function openPkModal(preselectOpponentId = null) {
-  pkSelectedOpponent = preselectOpponentId;
+  const me = getMyTeam();
+  let autoOpp = preselectOpponentId;
+  if (!autoOpp && me && me.position !== 0 && gameState) {
+    const sameTile = gameState.teams.filter((t) => t.id !== TEAM_ID && t.position === me.position);
+    if (sameTile.length === 1) autoOpp = sameTile[0].id;
+  }
+
+  pkSelectedOpponent = autoOpp;
   pkSelectedMode = null;
   pkCurrentPrompt = null;
   pkPromptRevealed = false;
   stopPkStopwatch();
-  document.getElementById("pk-mode-select").value = "";
-  document.getElementById("pk-mode-panel").style.display = "none";
+
+  document.getElementById("pk-mode-title").textContent = "🎰 系統自動抽取 PK 中...";
+  document.getElementById("pk-mode-badge").textContent = "抽籤中";
+  document.getElementById("pk-mode-rule").textContent = "";
+  document.getElementById("pk-prompt-area").innerHTML = "";
+
   renderPkOpponents();
   document.getElementById("pk-modal").classList.add("open");
+
+  // Automatically draw a PK mode (+ its first question/card!) immediately
+  drawPkMode();
 }
 
 function closePkModal() {
@@ -451,29 +458,34 @@ function selectPkOpponent(id) {
 }
 
 async function drawPkMode(preferredType = null) {
+  const prevId = pkSelectedMode ? pkSelectedMode.id : null;
   try {
-    const res = await TLK.apiPost("/api/pk/draw-mode", { type: preferredType });
-    setActivePkMode(res.mode);
+    let res = await TLK.apiPost("/api/pk/draw-mode", { type: preferredType });
+    // Avoid drawing the exact same PK mode twice in a row when re-rolling
+    if (prevId && res.mode && res.mode.id === prevId && pkModes.length > 1) {
+      res = await TLK.apiPost("/api/pk/draw-mode", { type: preferredType });
+    }
+    await setActivePkMode(res.mode);
   } catch (err) {
     TLK.toast(err.message, "error");
   }
 }
 
-function onSelectPkMode(modeId) {
-  const m = pkModes.find((x) => x.id === modeId);
-  if (m) setActivePkMode(m);
-}
-
-function setActivePkMode(mode) {
+async function setActivePkMode(mode) {
   pkSelectedMode = mode;
   pkCurrentPrompt = null;
   pkPromptRevealed = false;
-  document.getElementById("pk-mode-select").value = mode.id;
   document.getElementById("pk-mode-panel").style.display = "block";
   document.getElementById("pk-mode-title").textContent = `${mode.icon} ${mode.name}`;
   document.getElementById("pk-mode-badge").textContent = mode.type === "knowledge" ? "知識王 PK" : "動作 PK";
   document.getElementById("pk-mode-rule").textContent = mode.rule;
   renderPkPromptArea();
+
+  // Auto-draw the first prompt/question/card immediately if this PK mode uses one
+  if (mode.needsTrivia) await drawPkPrompt("trivia");
+  else if (mode.needsCharades) await drawPkPrompt("charades");
+  else if (mode.needsChain) await drawPkPrompt("chain");
+  else if (mode.needsTaiwanese) await drawPkPrompt("taiwanese");
 }
 
 function renderPkPromptArea() {
