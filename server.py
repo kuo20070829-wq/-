@@ -230,7 +230,7 @@ class GameEngine:
 
     # ---------- Team Actions ----------
 
-    def roll_dice(self, team_id):
+    def roll_dice(self, team_id, manual_dice=None):
         with self.lock:
             self._sync_timer_unlocked()
             team = self._get_team_unlocked(team_id)
@@ -239,7 +239,16 @@ class GameEngine:
             if team["pending"] is not None:
                 return {"error": "目前還有未完成的格子任務，請先完成或略過！"}, 400
 
-            dice = random.randint(1, 6)
+            is_manual = manual_dice is not None
+            if is_manual:
+                try:
+                    dice = int(manual_dice)
+                except (TypeError, ValueError):
+                    return {"error": "實體骰子點數必須是 1 到 6 的整數"}, 400
+                if not (1 <= dice <= 6):
+                    return {"error": "實體骰子點數必須介於 1 到 6 之間"}, 400
+            else:
+                dice = random.randint(1, 6)
             old_pos = team["position"]
             raw_pos = old_pos + dice
             lap_awarded = False
@@ -264,9 +273,11 @@ class GameEngine:
             tile = BOARD[new_pos]
             same_others = self._same_tile_others_unlocked(team_id, new_pos)
 
+            roll_prefix = "🎯" if is_manual else "🎲"
+            roll_verb = "（實體骰子）輸入" if is_manual else "擲出"
             self._add_log_unlocked(
                 "roll",
-                f"🎲 {team['emoji']} {team['name']} 擲出 {dice} 點，走到 [{new_pos:02d}] {tile['icon']} {tile['name']}",
+                f"{roll_prefix} {team['emoji']} {team['name']} {roll_verb} {dice} 點，走到 [{new_pos:02d}] {tile['icon']} {tile['name']}",
                 team_id=team_id,
             )
 
@@ -1086,7 +1097,7 @@ class GameRequestHandler(BaseHTTPRequestHandler):
             action = parts[3]
 
             if action == "roll":
-                res, code = ENGINE.roll_dice(team_id)
+                res, code = ENGINE.roll_dice(team_id, manual_dice=body.get("dice"))
                 return self._send_json(res, code)
             if action == "ack-start":
                 res, code = ENGINE.ack_start(team_id)

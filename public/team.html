@@ -147,6 +147,46 @@
     </div>
   </div>
 
+  <!-- Physical Dice Input Modal -->
+  <div id="physical-dice-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title">🎯 回報實體骰子點數</h2>
+        <button class="modal-close" onclick="closePhysicalDiceModal()">✕</button>
+      </div>
+      <p style="margin:0 0 14px;font-size:14px;color:#475569;font-weight:600;text-align:center;">
+        請點選小朋友用實體骰子擲出的點數（點一下立即前進！）：
+      </p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">
+        <button class="btn btn-primary" style="flex-direction:column;padding:16px 8px;gap:2px;" onclick="handleManualDice(1)">
+          <span style="font-size:32px;line-height:1;">⚀</span>
+          <span style="font-size:18px;">1 點</span>
+        </button>
+        <button class="btn btn-primary" style="flex-direction:column;padding:16px 8px;gap:2px;" onclick="handleManualDice(2)">
+          <span style="font-size:32px;line-height:1;">⚁</span>
+          <span style="font-size:18px;">2 點</span>
+        </button>
+        <button class="btn btn-primary" style="flex-direction:column;padding:16px 8px;gap:2px;" onclick="handleManualDice(3)">
+          <span style="font-size:32px;line-height:1;">⚂</span>
+          <span style="font-size:18px;">3 點</span>
+        </button>
+        <button class="btn btn-primary" style="flex-direction:column;padding:16px 8px;gap:2px;" onclick="handleManualDice(4)">
+          <span style="font-size:32px;line-height:1;">⚃</span>
+          <span style="font-size:18px;">4 點</span>
+        </button>
+        <button class="btn btn-primary" style="flex-direction:column;padding:16px 8px;gap:2px;" onclick="handleManualDice(5)">
+          <span style="font-size:32px;line-height:1;">⚄</span>
+          <span style="font-size:18px;">5 點</span>
+        </button>
+        <button class="btn btn-primary" style="flex-direction:column;padding:16px 8px;gap:2px;" onclick="handleManualDice(6)">
+          <span style="font-size:32px;line-height:1;">⚅</span>
+          <span style="font-size:18px;">6 點</span>
+        </button>
+      </div>
+      <button class="btn btn-outline" style="width:100%;" onclick="closePhysicalDiceModal()">取消</button>
+    </div>
+  </div>
+
   <!-- Standings Modal -->
   <div id="standings-modal" class="modal-backdrop">
     <div class="modal-box">

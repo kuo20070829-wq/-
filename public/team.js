@@ -152,8 +152,9 @@ function renderStage(team, tile) {
       <div style="text-align:center;">
         <div class="dice-display">🎲</div>
         <h3 style="margin:0 0 6px;font-size:21px;">準備前進下一站！</h3>
-        <p style="margin:0 0 16px;font-size:14px;color:#475569;">點擊下方擲骰子，系統會自動計算要帶小朋友走到哪一格</p>
-        <button class="btn btn-primary btn-lg" onclick="handleRoll()">🎲 擲骰子前進！</button>
+        <p style="margin:0 0 14px;font-size:14px;color:#475569;">可由手機擲骰，或用實體骰子擲完後點下方回報點數</p>
+        <button class="btn btn-primary btn-lg" onclick="handleRoll()">🎲 手機擲骰子前進！</button>
+        <button class="btn btn-warning btn-lg" style="margin-top:10px;font-size:18px;padding:15px 18px;" onclick="openPhysicalDiceModal()">🎯 回報實體骰子點數（1～6）</button>
         <div style="display:flex;gap:8px;margin-top:12px;">
           ${canDrawCounty ? `<button class="btn btn-outline btn-sm" style="flex:1;" onclick="handleDrawQuestion()">📖 補抽「${TLK.escapeHtml(tile.name)}」題目</button>` : ""}
           ${canDrawEvent ? `<button class="btn btn-outline btn-sm" style="flex:1;" onclick="handleDrawEvent()">⚡ 補抽突發事件</button>` : ""}
@@ -334,6 +335,25 @@ async function handleRoll() {
     clearInterval(iv);
     isRollingAnim = false;
     renderMain();
+    TLK.toast(err.message, "error");
+  }
+}
+
+function openPhysicalDiceModal() {
+  document.getElementById("physical-dice-modal").classList.add("open");
+}
+
+function closePhysicalDiceModal() {
+  document.getElementById("physical-dice-modal").classList.remove("open");
+}
+
+async function handleManualDice(val) {
+  closePhysicalDiceModal();
+  try {
+    const res = await TLK.apiPost(`/api/team/${TEAM_ID}/roll`, { dice: val });
+    applyState(res.state);
+    TLK.toast(`🎯 實體骰子已回報：${val} 點！`, "success", 2000);
+  } catch (err) {
     TLK.toast(err.message, "error");
   }
 }
